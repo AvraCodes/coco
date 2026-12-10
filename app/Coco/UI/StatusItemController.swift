@@ -11,6 +11,8 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private let dot = NSView()
     private var cardPanel: FloatingPanel?
     private var toastPanel: FloatingPanel?
+    private var commandPanel: FloatingPanel?
+    private lazy var command = CommandModel(app: model)
     private var cardDismiss: Task<Void, Never>?
     private var toastDismiss: Task<Void, Never>?
 
@@ -21,7 +23,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        popover.contentViewController = NSHostingController(rootView: PopoverView(model: model, openLedger: {}).environment(model))
+        popover.contentViewController = NSHostingController(rootView: PopoverView(
+            model: model,
+            openLedger: {},
+            openCommand: { [weak self] in self?.showCommandBar() }
+        ).environment(model))
         model.onMoodChange = { [weak self] mood, scam in self?.render(mood: mood, scam: scam) }
         model.onScam = { [weak self] alert in self?.showCard(alert) }
         model.onOTP = { [weak self] code in self?.showToast(code) }
@@ -98,6 +104,23 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         cardDismiss?.cancel()
         cardPanel?.dismiss()
         cardPanel = nil
+    }
+
+    func showCommandBar() {
+        popover.performClose(nil)
+        commandPanel?.dismiss()
+        command.reset()
+        command.text = ""
+        let panel = FloatingPanel(rootView: CommandBarView(command: command, close: { [weak self] in self?.hideCommandBar() }), width: 380)
+        panel.present(topLeft: anchorPoint(width: 380))
+        panel.makeKey()
+        commandPanel = panel
+    }
+
+    private func hideCommandBar() {
+        command.reset()
+        commandPanel?.dismiss()
+        commandPanel = nil
     }
 
     private func showToast(_ code: OTPCode) {

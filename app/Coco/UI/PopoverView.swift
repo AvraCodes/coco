@@ -5,6 +5,7 @@ import SwiftUI
 struct PopoverView: View {
     @Bindable var model: AppModel
     var openLedger: () -> Void
+    var openCommand: () -> Void = {}
     @State private var page: Page = .home
     @State private var readingMessages = true
 
@@ -166,6 +167,9 @@ struct PopoverView: View {
             } label: {
                 Label(model.isPlayingDemo ? "Stop demo" : "Play demo inbox", systemImage: model.isPlayingDemo ? "stop.fill" : "play.fill")
             }
+            Button(action: openCommand) { Image(systemName: "paperplane") }
+                .accessibilityLabel("Send a message")
+                .help("Send a message")
             Spacer()
             Picker("", selection: $model.language) {
                 ForEach(ExplanationLanguage.allCases) { Text($0.label).tag($0) }

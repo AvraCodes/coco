@@ -85,6 +85,12 @@ final class AppModel {
         pipeline = ScamPipeline(client: ClaudeClient(gate: gate, prompts: prompts, apiKey: key), vault: vault)
     }
 
+    /// A client on the same ledger and OTP vault as the pipeline, for typed commands.
+    func makeClient() -> ClaudeClient? {
+        guard !offline, let key = Keychain.apiKey(), let prompts = try? PromptBook.bundled() else { return nil }
+        return ClaudeClient(gate: EgressGate(ledger: ledgerStore, vault: vault), prompts: prompts, apiKey: key)
+    }
+
     // MARK: Messages
 
     func receive(_ message: RawMessage) async {
