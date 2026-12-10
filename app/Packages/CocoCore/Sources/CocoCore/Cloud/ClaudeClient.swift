@@ -1,7 +1,7 @@
 import Foundation
 
 public enum Stage: String, Sendable, CaseIterable, Codable {
-    case triage, classifier, skeptic
+    case triage, classifier, skeptic, planner
 }
 
 /// Prompts, schemas and model settings bundled with the app; coco-cli reads the same files, so evals measure what ships.

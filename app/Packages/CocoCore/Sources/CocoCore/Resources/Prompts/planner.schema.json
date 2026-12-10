@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "action": { "type": "string", "enum": ["message", "unknown"] },
+    "channel": { "type": "string", "enum": ["imessage", "whatsapp"] },
+    "recipient_query": { "type": "string" },
+    "body": { "type": "string" }
+  },
+  "required": ["action", "channel", "recipient_query", "body"],
+  "additionalProperties": false
+}
