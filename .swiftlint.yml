@@ -2,3 +2,11 @@ included: [app]
 excluded: [app/Packages/CocoCore/.build]
 disabled_rules: [trailing_comma, opening_brace]
 line_length: 140
+identifier_name:
+  min_length: 1
+  allowed_symbols: ["_"]
+type_name:
+  min_length: 2
+nesting:
+  type_level: 2
+large_tuple: 3
