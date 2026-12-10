@@ -131,8 +131,7 @@ User utterance (typed) ──► Planner (Sonnet, no tools, never sees message b
 ## 7. Repo, workflow, CI
 ```
 Coco/
-├─ app/  project.yml · Coco/ (App, UI, Resources) · Packages/CocoCore/{Sources/{CocoCore,coco-cli},Tests}
-├─ prompts/  *.md · *.schema.json · manifest.json   (shared by the app and coco-cli; bundled at build time)
+├─ app/  project.yml · Coco/ (App, UI, Resources) · Packages/CocoCore/{Sources/{CocoCore(+Resources/Prompts),coco-cli},Tests}
 ├─ evals/  pyproject.toml · coco_evals/ · data/{public,synthetic,private(gitignored)} · results/ · baseline.json
 ├─ docs/  BRIEF.md · PLAN.md · HANDOVER.md · council/DECISIONS.md · adr/ · demo/
 ├─ .github/  workflows/{app,evals,release,codeql}.yml · dependabot.yml · pull_request_template.md · CODEOWNERS · copilot-instructions.md · ISSUE_TEMPLATE/

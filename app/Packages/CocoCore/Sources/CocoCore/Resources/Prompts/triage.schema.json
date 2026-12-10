@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "properties": {
+    "needs_review": { "type": "boolean" },
+    "reason": { "type": "string" }
+  },
+  "required": ["needs_review", "reason"],
+  "additionalProperties": false
+}

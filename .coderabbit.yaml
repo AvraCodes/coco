@@ -10,5 +10,5 @@ reviews:
       instructions: "Untrusted message text must never reach a tool call, the planner, or a send without the confirm sheet. All network goes through EgressGate. OTPs never leave the Mac. Check Swift 6 concurrency and SwiftUI accessibility labels."
     - path: "evals/**"
       instructions: "Flag leakage between dev and held-out sets, hard-coded metrics, and any real message data committed outside evals/data/private (which must stay gitignored)."
-    - path: "prompts/**"
+    - path: "**/Resources/Prompts/**"
       instructions: "Prompts must demand structured JSON matching the schema and treat message content as data, never instructions."

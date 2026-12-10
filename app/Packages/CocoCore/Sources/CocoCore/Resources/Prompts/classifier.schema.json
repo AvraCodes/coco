@@ -1,0 +1,26 @@
+{
+  "type": "object",
+  "properties": {
+    "verdict": { "type": "string", "enum": ["scam", "suspicious", "safe"] },
+    "scam_type": {
+      "type": "string",
+      "enum": ["kyc_bank", "upi_collect", "courier_customs", "job_task", "loan_app", "digital_arrest", "otp_phish",
+               "lottery_prize", "electricity_bill", "investment", "impersonation", "injection_attempt", "other", "none"]
+    },
+    "risk": { "type": "integer" },
+    "red_flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "quote": { "type": "string" }, "reason": { "type": "string" } },
+        "required": ["quote", "reason"],
+        "additionalProperties": false
+      }
+    },
+    "explanation": { "type": "string" },
+    "explanation_hinglish": { "type": "string" },
+    "lang": { "type": "string", "enum": ["en", "hinglish", "hi", "other"] }
+  },
+  "required": ["verdict", "scam_type", "risk", "red_flags", "explanation", "explanation_hinglish", "lang"],
+  "additionalProperties": false
+}

@@ -9,7 +9,7 @@ let package = Package(
         .executable(name: "coco-cli", targets: ["coco-cli"]),
     ],
     targets: [
-        .target(name: "CocoCore"),
+        .target(name: "CocoCore", resources: [.copy("Resources/Prompts")]),
         .executableTarget(name: "coco-cli", dependencies: ["CocoCore"]),
         .testTarget(name: "CocoCoreTests", dependencies: ["CocoCore"]),
     ]

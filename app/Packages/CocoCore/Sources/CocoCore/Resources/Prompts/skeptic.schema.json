@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "properties": {
+    "legit_case": { "type": "string" },
+    "agrees_scam": { "type": "boolean" },
+    "revised_risk": { "type": "integer" },
+    "reason": { "type": "string" }
+  },
+  "required": ["legit_case", "agrees_scam", "revised_risk", "reason"],
+  "additionalProperties": false
+}
