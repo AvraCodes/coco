@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -44,9 +45,27 @@ def load(path: Path) -> list[dict]:
     return rows
 
 
+def api_key() -> str | None:
+    """ANTHROPIC_API_KEY, else the key Coco stores in the login Keychain (same entry the app uses)."""
+    if key := os.environ.get("ANTHROPIC_API_KEY"):
+        return key
+    proc = subprocess.run(
+        ["security", "find-generic-password", "-s", "dev.avracodes.coco", "-a", "anthropic-api-key", "-w"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return proc.stdout.strip() or None
+
+
 def run_cli(cli: Path, command: list[str], rows: list[dict]) -> tuple[list[dict], dict]:
     stdin = "\n".join(json.dumps({k: r[k] for k in INPUT_KEYS if k in r}) for r in rows)
-    proc = subprocess.run([str(cli), *command], input=stdin, capture_output=True, text=True, check=False)
+    env = dict(os.environ)
+    if "classify" in command and "s0" not in command and (key := api_key()):
+        env["ANTHROPIC_API_KEY"] = key
+    proc = subprocess.run(
+        [str(cli), *command], input=stdin, capture_output=True, text=True, check=False, env=env
+    )
     if proc.returncode != 0:
         sys.exit(proc.stderr)
     out = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]

@@ -16,7 +16,8 @@ Every number Coco reports comes from here, produced by running the **shipped** p
 ## Run
 ```bash
 uv run python -m coco_evals.run data/synthetic/dev.jsonl --mode s0      # local checks only, no key
-export ANTHROPIC_API_KEY=...                                             # or `ant auth login`
+# key: env ANTHROPIC_API_KEY, or the Keychain entry the app uses:
+#   security add-generic-password -U -s dev.avracodes.coco -a anthropic-api-key -w
 uv run python -m coco_evals.run data/private/gold.jsonl --mode full     # headline
 uv run python -m coco_evals.run data/private/gold.jsonl --mode s0s2     # ablation arm
 uv run python -m coco_evals.gate                                         # CI regression gate (no key)
