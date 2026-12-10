@@ -1,3 +1,4 @@
+import AppKit
 import CocoCore
 import SwiftUI
 
@@ -9,6 +10,15 @@ enum Theme {
     static let danger = Color(nsColor: .systemRed)
     static let caution = Color(nsColor: .systemOrange)
     static let ok = Color(nsColor: .systemGreen)
+    /// Warm paper ground under everything; cards sit on it in white (light) or lifted charcoal (dark).
+    static let ground = dynamic(light: NSColor(srgbRed: 0.969, green: 0.953, blue: 0.933, alpha: 1),
+                                dark: NSColor(srgbRed: 0.118, green: 0.110, blue: 0.102, alpha: 1))
+    static let card = dynamic(light: .white, dark: NSColor(srgbRed: 0.173, green: 0.161, blue: 0.149, alpha: 1))
+    static let hairline = dynamic(light: NSColor(white: 0, alpha: 0.07), dark: NSColor(white: 1, alpha: 0.08))
+
+    private static func dynamic(light: NSColor, dark: NSColor) -> Color {
+        Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light })
+    }
 
     static let cardRadius: CGFloat = 14
     static let rowRadius: CGFloat = 8
@@ -34,13 +44,15 @@ struct ThreatLevelStyle {
     let symbol: String
 }
 
-/// Card background: Liquid Glass where available, regular material otherwise.
+/// Card: solid surface on the warm ground with a hairline edge and a soft shadow. Floating panels add glass outside.
 struct GlassCard: ViewModifier {
     var radius: CGFloat = Theme.cardRadius
     func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
-            .glassEffect(.regular, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .background(Theme.card, in: shape)
+            .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
+            .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
     }
 }
 
