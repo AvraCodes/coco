@@ -1,0 +1,28 @@
+name: app
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: brew install xcodegen swiftlint swiftformat
+      - name: Lint
+        run: swiftlint --strict && swiftformat --lint .
+      - name: Egress invariant
+        run: scripts/check-egress.sh
+      - name: Core tests
+        run: swift test --package-path app/Packages/CocoCore
+      - name: Build app
+        run: |
+          xcodegen generate --spec app/project.yml
+          xcodebuild -project app/Coco.xcodeproj -scheme Coco -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -20

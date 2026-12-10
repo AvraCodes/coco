@@ -1,0 +1,47 @@
+name: Coco
+options:
+  bundleIdPrefix: dev.avracodes
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    # Personal-team ID from the environment, so it never needs committing; CI builds with CODE_SIGNING_ALLOWED=NO.
+    DEVELOPMENT_TEAM: ${COCO_TEAM_ID}
+packages:
+  CocoCore:
+    path: Packages/CocoCore
+targets:
+  Coco:
+    type: application
+    platform: macOS
+    sources: [Coco]
+    dependencies:
+      - package: CocoCore
+        product: CocoCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.avracodes.coco
+        PRODUCT_NAME: Coco
+    info:
+      path: Coco/Info.plist
+      properties:
+        CFBundleDisplayName: Coco
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.utilities
+        NSAppleEventsUsageDescription: Coco sends a message only after you confirm the exact recipient and text.
+        NSContactsUsageDescription: Coco looks up the person you name in a command, so you can confirm who receives it.
+    entitlements:
+      path: Coco/Coco.entitlements
+      properties:
+        com.apple.security.automation.apple-events: true
+schemes:
+  Coco:
+    build:
+      targets:
+        Coco: all

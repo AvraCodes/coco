@@ -1,0 +1,4 @@
+--swiftversion 6.0
+--exclude app/Packages/CocoCore/.build,app/Coco.xcodeproj
+--maxwidth 140
+--disable trailingCommas
