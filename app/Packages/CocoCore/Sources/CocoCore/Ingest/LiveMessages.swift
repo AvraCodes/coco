@@ -1,0 +1,135 @@
+import Foundation
+import SQLite3
+
+public enum LiveMessagesError: Error {
+    /// chat.db could not be opened or read: Coco lacks Full Disk Access (or Messages has never run).
+    case noFullDiskAccess
+}
+
+/// New iMessages and SMS from `~/Library/Messages/chat.db`, opened strictly read-only. Starts at the newest row: never replays history.
+public struct LiveMessages: InboxSource {
+    public let name = "Messages"
+    public let path: String
+    let startCursor: Int64
+
+    public static let defaultPath = URL.homeDirectory.appending(path: "Library/Messages/chat.db").path
+
+    public init(path: String = defaultPath) throws {
+        self.path = path
+        startCursor = try Self.maxRowID(dbPath: path)
+    }
+
+    public static func hasFullDiskAccess(path: String = defaultPath) -> Bool {
+        (try? maxRowID(dbPath: path)) != nil
+    }
+
+    public func messages() -> AsyncStream<RawMessage> {
+        let path = path, start = startCursor
+        return AsyncStream { continuation in
+            let (ticks, tick) = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            // New rows land in the -wal first; chat.db itself changes only on checkpoint.
+            let watchers = [path, path + "-wal"].compactMap { file -> DispatchSourceFileSystemObject? in
+                let fd = open(file, O_EVTONLY)
+                guard fd >= 0 else { return nil }
+                let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: fd, eventMask: [.write, .extend], queue: .global())
+                source.setEventHandler { tick.yield() }
+                source.setCancelHandler { close(fd) }
+                source.resume()
+                return source
+            }
+            // Fallback: the -wal can be replaced, which silently kills its watcher.
+            let poll = Task {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(5))
+                    tick.yield()
+                }
+            }
+            let reader = Task {
+                var cursor = start
+                for await _ in ticks {
+                    guard let batch = try? Self.rows(dbPath: path, after: cursor) else { continue }
+                    cursor = batch.cursor
+                    for message in batch.messages {
+                        continuation.yield(message)
+                    }
+                }
+            }
+            continuation.onTermination = { _ in
+                watchers.forEach { $0.cancel() }
+                poll.cancel()
+                reader.cancel()
+                tick.finish()
+            }
+        }
+    }
+
+    // MARK: Pure reads (take a db path so tests can use a fixture)
+
+    static func maxRowID(dbPath: String) throws -> Int64 {
+        try query(dbPath, "SELECT IFNULL(MAX(ROWID), 0) FROM message") { stmt in
+            sqlite3_step(stmt) == SQLITE_ROW ? sqlite3_column_int64(stmt, 0) : 0
+        }
+    }
+
+    /// Incoming messages with ROWID > `after`, and the new cursor (it also moves past skipped rows).
+    static func rows(dbPath: String, after: Int64) throws -> (messages: [RawMessage], cursor: Int64) {
+        let sql = """
+        SELECT m.ROWID, m.text, m.attributedBody, m.service, m.date, m.is_from_me, h.id
+        FROM message m LEFT JOIN handle h ON h.ROWID = m.handle_id
+        WHERE m.ROWID > ? ORDER BY m.ROWID
+        """
+        return try query(dbPath, sql) { stmt in
+            sqlite3_bind_int64(stmt, 1, after)
+            var cursor = after, out: [RawMessage] = []
+            while sqlite3_step(stmt) == SQLITE_ROW {
+                let rowID = sqlite3_column_int64(stmt, 0)
+                cursor = rowID
+                guard sqlite3_column_int64(stmt, 5) == 0 else { continue }
+                let body = text(stmt, 1) ?? blob(stmt, 2).flatMap(decodeAttributedBody)
+                guard let body, !body.isEmpty else { continue }
+                out.append(RawMessage(
+                    id: "chatdb-\(rowID)",
+                    channel: text(stmt, 3) == "iMessage" ? .imessage : .sms,
+                    sender: text(stmt, 6) ?? "unknown",
+                    body: body,
+                    receivedAt: appleDate(sqlite3_column_int64(stmt, 4))
+                ))
+            }
+            return (out, cursor)
+        }
+    }
+
+    /// `attributedBody` is a typedstream (NSArchiver) NSAttributedString; newer rows may be keyed archives.
+    static func decodeAttributedBody(_ data: Data) -> String? {
+        if data.starts(with: Data("bplist".utf8)) {
+            return (try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSAttributedString.self, from: data))?.string
+        }
+        return (NSUnarchiver.unarchiveObject(with: data) as? NSAttributedString)?.string
+    }
+
+    /// Apple epoch (2001-01-01): nanoseconds on modern macOS, seconds on old rows.
+    static func appleDate(_ value: Int64) -> Date {
+        Date(timeIntervalSinceReferenceDate: value > 1_000_000_000_000 ? Double(value) / 1e9 : Double(value))
+    }
+
+    private static func query<T>(_ path: String, _ sql: String, _ body: (OpaquePointer) throws -> T) throws -> T {
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        let uri = URL(fileURLWithPath: path).absoluteString + "?mode=ro"
+        var stmt: OpaquePointer?
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_open_v2(uri, &db, SQLITE_OPEN_READONLY | SQLITE_OPEN_URI, nil) == SQLITE_OK,
+              sqlite3_prepare_v2(db, sql, -1, &stmt, nil) == SQLITE_OK, let stmt
+        else { throw LiveMessagesError.noFullDiskAccess }
+        return try body(stmt)
+    }
+
+    private static func text(_ stmt: OpaquePointer, _ col: Int32) -> String? {
+        sqlite3_column_text(stmt, col).map { String(cString: $0) }
+    }
+
+    private static func blob(_ stmt: OpaquePointer, _ col: Int32) -> Data? {
+        guard let bytes = sqlite3_column_blob(stmt, col) else { return nil }
+        return Data(bytes: bytes, count: Int(sqlite3_column_bytes(stmt, col)))
+    }
+}
