@@ -111,8 +111,11 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         commandPanel?.dismiss()
         command.reset()
         command.text = ""
-        let panel = FloatingPanel(rootView: CommandBarView(command: command, close: { [weak self] in self?.hideCommandBar() }), width: 380)
-        panel.present(topLeft: anchorPoint(width: 380))
+        let view = CommandBarView(command: command, close: { [weak self] in self?.hideCommandBar() })
+            // Each step has its own height; grow or shrink the panel to fit, top edge fixed.
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { [weak self] in self?.commandPanel?.fit(height: $0) }
+        let panel = FloatingPanel(rootView: view, width: 440)
+        panel.present(topLeft: anchorPoint(width: 440))
         panel.makeKey()
         commandPanel = panel
     }
@@ -173,6 +176,19 @@ final class FloatingPanel: NSPanel {
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.22
             animator().alphaValue = 1
+        }
+    }
+
+    /// Resizes to `height`, keeping the top edge where it is.
+    func fit(height: CGFloat) {
+        guard abs(frame.height - height) > 0.5 else { return }
+        var target = frame
+        target.origin.y = frame.maxY - height
+        target.size.height = height
+        NSAnimationContext.runAnimationGroup { ctx in
+            ctx.duration = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? 0 : 0.2
+            ctx.allowsImplicitAnimation = true
+            animator().setFrame(target, display: true)
         }
     }
 
