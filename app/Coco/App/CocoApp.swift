@@ -24,6 +24,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel()
         self.model = model
         statusItem = StatusItemController(model: model)
+        model.startLiveMessages()
         if ProcessInfo.processInfo.arguments.contains("--demo") { model.playDemo() }
     }
 }
