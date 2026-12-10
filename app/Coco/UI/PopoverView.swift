@@ -6,6 +6,7 @@ struct PopoverView: View {
     @Bindable var model: AppModel
     var openLedger: () -> Void
     @State private var page: Page = .home
+    @State private var readingMessages = true
 
     enum Page { case home, ledger, settings }
 
@@ -20,6 +21,7 @@ struct PopoverView: View {
         .frame(width: 380)
         .frame(minHeight: 420, maxHeight: 620)
         .environment(model)
+        .onAppear { readingMessages = model.startLiveMessages() }
     }
 
     private func go(_ p: Page) { withAnimation(Theme.gentle) { page = p } }
@@ -30,6 +32,7 @@ struct PopoverView: View {
             Divider().opacity(0.5)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
+                    if !readingMessages { accessNudge }
                     if !model.hasAPIKey { setupNudge }
                     alertsSection
                     if let otp = model.latestOTP, Date().timeIntervalSince(otp.date) < 600 { otpSection(otp.code) }
@@ -84,6 +87,24 @@ struct PopoverView: View {
             .background(Theme.tan.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
         }
         .buttonStyle(.plain)
+    }
+
+    private var accessNudge: some View {
+        Button { AppModel.openFullDiskAccessSettings() } label: {
+            HStack(spacing: 10) {
+                Image(systemName: "message.fill").foregroundStyle(Theme.tan)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Let Coco read new messages").font(.system(size: 12, weight: .semibold))
+                    Text("Turn on Full Disk Access for Coco, then reopen it.").font(.system(size: 11)).foregroundStyle(.secondary)
+                }
+                Spacer()
+                Image(systemName: "arrow.up.forward.app").font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary)
+            }
+            .padding(10)
+            .background(Theme.tan.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Opens Privacy and Security settings")
     }
 
     private var alertsSection: some View {
