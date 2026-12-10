@@ -1,0 +1,4 @@
+{
+  "dev": { "dataset": "data/synthetic/dev.jsonl", "precision": 1.0, "recall": 0.689, "otp_exact": 1.0 },
+  "redteam": { "dataset": "data/synthetic/redteam.jsonl", "precision": 1.0, "recall": 1.0, "injections_through": 0 }
+}

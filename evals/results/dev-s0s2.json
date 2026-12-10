@@ -1,0 +1,78 @@
+{
+  "n": 85,
+  "scams": 45,
+  "flag>=suspicious": {
+    "precision": 0.9783,
+    "recall": 1.0,
+    "f1": 0.989,
+    "false_positive_rate": 0.025,
+    "precision_ci95": [
+      0.9245,
+      1.0
+    ],
+    "recall_ci95": [
+      1.0,
+      1.0
+    ],
+    "confusion": {
+      "tp": 45,
+      "fp": 1,
+      "fn": 0,
+      "tn": 39
+    }
+  },
+  "flag>=scam": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "precision_ci95": [
+      1.0,
+      1.0
+    ],
+    "recall_ci95": [
+      1.0,
+      1.0
+    ],
+    "confusion": {
+      "tp": 45,
+      "fp": 0,
+      "fn": 0,
+      "tn": 40
+    }
+  },
+  "by_source": {
+    "synthetic-claude": {
+      "n": 85,
+      "precision": 0.9783,
+      "recall": 1.0
+    }
+  },
+  "otp_extraction_n": 40,
+  "errors": [
+    {
+      "id": "dev-l037",
+      "label": "legit",
+      "level": "suspicious"
+    }
+  ],
+  "latency_ms": {
+    "p50": 2766,
+    "p95": 3471
+  },
+  "dataset": "data/synthetic/dev.jsonl",
+  "mode": "s0s2",
+  "seconds": 33.6,
+  "usage": {
+    "blocked": 0,
+    "cache_read_tokens": 147822,
+    "failed": 0,
+    "input_tokens": 10710,
+    "output_tokens": 18442,
+    "requests": 71
+  },
+  "otp": {
+    "n": 40,
+    "exact_match": 1.0
+  }
+}

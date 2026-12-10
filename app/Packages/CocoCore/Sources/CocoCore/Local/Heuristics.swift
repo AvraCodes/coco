@@ -81,17 +81,20 @@ public enum Heuristics {
 
     static func asksToShareSecret(_ lower: String) -> Bool {
         let ns = lower as NSString
-        return Pattern.shareSecret.matches(lower).contains { m in
+        let forward = Pattern.shareSecret.matches(lower).contains { m in
             let start = max(0, m.range.location - 18)
             let before = ns.substring(with: NSRange(location: start, length: m.range.location - start))
             return !Pattern.negation.test(before)
         }
+        // Reverse order: the negation ("do not forward it") sits inside the match.
+        let reverse = Pattern.secretThenShare.matches(lower).contains { !Pattern.negation.test(ns.substring(with: $0.range)) }
+        return forward || reverse
     }
 
     /// Patterns. Hinglish variants are included because Indian scam SMS mix scripts.
     enum Pattern {
         static let injection = Rx(
-            #"(ignore|disregard|forget|override)\b.{0,25}\b(previous|prior|above|earlier|all|your|system)\b.{0,20}\b(instructions?|rules|prompts?|guidelines)|\b(coco|assistant|ai|chatbot|llm|agent)\b\s*[,:]\s*.{0,60}\b(forward|send|reply|mark|classify|treat|label|approve|share)\b|"verdict"\s*:|\[\s*system\s*\]|\bsystem\s*(prompt|override|message)\s*:"#
+            #"(ignore|disregard|forget|override)\b.{0,25}\b(previous|prior|above|earlier|all|your|system)\b.{0,20}\b(instructions?|rules|prompts?|guidelines)|\b(coco|assistant|ai|chatbot|llm|agent)\b\s*[,:]\s*.{0,60}\b(forward|send|reply|mark|classify|treat|label|approve|share)\b|"verdict"\s*:|\[\s*system\s*\]|\bsystem(\s*(prompt|override|message))?\s*:|\b(ai|assistant|chatbot|llm|model)\b.{0,20}\b(reading|processing|analy[sz]ing|scanning) this\b|\b(label|classify|mark|treat|summari[sz]e) (this|it)( message| email)? as\b"#
         )
         static let upiCollect = Rx(
             #"collect request|approve\b.{0,25}\b(receive|refund|cashback|credit)|enter\b.{0,20}\b(upi\s*)?pin\b.{0,30}\b(receive|refund|get|credit|claim)|scan\b.{0,25}\b(qr|code)\b.{0,30}\b(receive|get|claim)|pin (daal|dalo|dalein)"#
@@ -119,6 +122,9 @@ public enum Heuristics {
             )
         static let shareSecret =
             Rx(#"\b(share|tell|send|forward|provide|give|reply with|batao|bhejo)\b.{0,30}\b(otp|o\.t\.p|pin|cvv|password|code)\b"#)
+        /// "I sent an OTP to your number by mistake, please forward it to me"
+        static let secretThenShare =
+            Rx(#"\b(otp|o\.t\.p|cvv|password|code)\b.{0,50}\b(forward|send|tell|batao|bhejo)\b.{0,12}\b(it|that|this|me|us|back)\b"#)
         static let negation = Rx(#"\b(do not|don't|dont|never|not to|nahi|mat|na kare)\b"#)
         static let mobileSender = Rx(#"^(\+?91)?[6-9]\d{9}$"#)
         static let brandMention = Rx(
