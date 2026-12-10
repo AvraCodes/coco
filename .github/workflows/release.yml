@@ -1,0 +1,22 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Build (ad-hoc signed; no notarization on a free team)
+        run: |
+          xcodegen generate --spec app/project.yml
+          xcodebuild -project app/Coco.xcodeproj -scheme Coco -configuration Release \
+            -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
+          ditto -c -k --keepParent build/Build/Products/Release/Coco.app Coco-${{ github.ref_name }}.zip
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" Coco-${{ github.ref_name }}.zip --generate-notes --prerelease
