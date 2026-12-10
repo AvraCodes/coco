@@ -3,7 +3,7 @@
 | # | Conflict | Positions | Resolution |
 |---|---|---|---|
 | 1 | Scope | Judge: cut parcels, voice, WhatsApp. UX/CTO designed all of them. | Hero = scam alarm. OTP as a small cameo. One typed command. WhatsApp via deep link only. Parcels and voice are stretch goals. |
-| 2 | Triage model | CTO: on-device Foundation Models. AI architect: Haiku (says FM is hard to eval from Python, with unproven Hinglish). | FM on-device first, Haiku as fallback. The eval objection goes away because evals call `coco-cli` (Swift). If the D1 spike shows FM refuses scam text, switch to Haiku. |
+| 2 | Triage model | CTO: on-device Foundation Models. AI architect: Haiku (says FM is hard to eval from Python, with unproven Hinglish). | FM on-device first, Haiku as fallback. The eval objection goes away because evals call `coco-cli` (Swift). If the D1 spike shows FM refuses scam text, switch to Haiku. **Outcome (2026-12-11): FM modelNotReady + sanitizer errors → S1 = Haiku.** |
 | 3 | Email source | DevOps: IMAP app password. CTO: Mail.app local store. | Mail.app Envelope Index + .emlx through FDA: no signup, and the same permission as Messages. IMAP rejected (needs 2-Step Verification, blocked on Workspace, means storing a credential). |
 | 4 | Real messages in the repo | AI architect: gold set from family phones. DevOps: never commit real messages. | Gold set lives in `evals/data/private/` (gitignored). Only aggregate metrics are committed. |
 | 5 | Menu bar API | UX: MenuBarExtra. CTO: NSStatusItem. | NSStatusItem + NSPopover/NSPanel, needed for the colour red dot on a template icon and for non-activating panels. |
