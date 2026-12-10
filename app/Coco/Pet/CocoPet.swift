@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Coco's moods, ordered by how serious the moment is. Only brows, eyes and tongue change; the head never does.
+/// Coco's moods, ordered by how serious the moment is. Only eyes, brows and mouth change; the head never does.
 enum Mood: String, CaseIterable, Sendable {
     case sleeping, idle, happy, thinking, alert, guarding
 
@@ -16,23 +16,22 @@ enum Mood: String, CaseIterable, Sendable {
     }
 }
 
-/// Coco, drawn from one master vector head (512 space, made in Figma). Mood layers sit on top of it.
-/// `monochrome` renders a template silhouette for the menu bar, with eyes and ear interiors knocked out.
+/// Coco in an emoji-style drawing (72-unit grid, 2-unit black outline, flat fills), with mood layers on top.
+/// `monochrome` draws the side-profile menu-bar glyph instead; it has no moods.
 struct CocoPet: View {
     var mood: Mood
     var monochrome = false
     var animated = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
     @State private var blink = false
     @State private var breathe = false
     @State private var shake = false
 
     var body: some View {
         GeometryReader { geo in
-            let s = min(geo.size.width, geo.size.height) / Art.box
-            ZStack {
-                if monochrome { silhouette(s) } else { portrait(s) }
+            let s = min(geo.size.width, geo.size.height) / 72
+            Group {
+                if monochrome { CocoGlyph() } else { face(s) }
             }
             .rotationEffect(.degrees(shake ? 3 : 0), anchor: .bottom)
             .scaleEffect(x: 1, y: breathe && mood == .sleeping ? 1.02 : 1, anchor: .bottom)
@@ -45,106 +44,42 @@ struct CocoPet: View {
         .task(id: mood) { await life() }
     }
 
-    // MARK: Layers
-
-    private func portrait(_ s: CGFloat) -> some View {
-        ZStack {
-            Art(Head.skull).fill(Theme.coat)
-            if scheme == .dark {
-                // Black coat vanishes on dark surfaces; a faint rim keeps the silhouette.
-                Art(Head.skull).stroke(Color.white.opacity(0.18), lineWidth: max(1, 5 * s))
-            }
-            ForEach(Head.tan, id: \.self) { Art($0).fill(Theme.tan) }
-            ForEach(Head.tanMirrored, id: \.self) { d in
-                Art(d).fill(Theme.tan)
-                Art(d, mirror: true).fill(Theme.tan)
-            }
-            ForEach(Head.coatDetails, id: \.self) { Art($0).fill(Theme.coat) }
-            brows
-            eyes(s)
+    private func face(_ s: CGFloat) -> some View {
+        let line = StrokeStyle(lineWidth: 2 * s, lineCap: .round, lineJoin: .round)
+        let look = Face.look(mood)
+        return ZStack {
+            // Colour layer
+            Art(Face.head).fill(Theme.coat)
+            ForEach(Face.tan, id: \.self) { Art($0).fill(Theme.tan) }
+            Art(Face.brow, transform: Face.browTransform(mood, left: true)).fill(Theme.tan)
+            Art(Face.brow, transform: Face.browTransform(mood, left: false)).fill(Theme.tan)
+            // Line layer
+            Art(Face.head).stroke(.black, style: line)
+            Art(Face.nose).fill(.black)
+            Art(Face.philtrum).stroke(.black, style: line)
             if mood == .happy {
                 Art(Face.tongue).fill(Theme.tongue)
-                    .transition(.scale(scale: 0.3, anchor: UnitPoint(x: 0.5, y: 0.86)).combined(with: .opacity))
+                Art(Face.tongue).stroke(.black, style: line)
             }
-        }
-    }
-
-    private func silhouette(_ s: CGFloat) -> some View {
-        ZStack {
-            Art(Head.skull).fill(.black)
+            Art([.idle, .happy, .sleeping].contains(mood) ? Face.smile : Face.flat).stroke(.black, style: line)
+            if mood == .guarding {
+                Art(Face.sternBrows).stroke(.black, style: line)
+            }
             Group {
-                ForEach(Head.earInterior, id: \.self) { d in
-                    Art(d).fill(.black)
-                    Art(d, mirror: true).fill(.black)
-                }
-                eyeShapes(monochromeStroke: 34, s: s)
-            }
-            .blendMode(.destinationOut)
-        }
-        .compositingGroup()
-    }
-
-    private var brows: some View {
-        let (l, r) = Face.brows(mood)
-        return ZStack {
-            Art(l.d, dy: l.dy).fill(Theme.tan).scaleEffect(1.3, anchor: Face.browAnchor(mirror: false))
-            Art(r.d, mirror: true, dy: r.dy).fill(Theme.tan).scaleEffect(1.3, anchor: Face.browAnchor(mirror: true))
-        }
-    }
-
-    private func eyes(_ s: CGFloat) -> some View {
-        eyeShapes(monochromeStroke: nil, s: s)
-            .scaleEffect(x: 1, y: blink ? 0.08 : 1, anchor: Face.eyeLine)
-    }
-
-    @ViewBuilder
-    private func eyeShapes(monochromeStroke: CGFloat?, s: CGFloat = 1) -> some View {
-        let ink = monochromeStroke == nil ? Theme.eyeWhite : .black
-        switch Face.eyes(mood) {
-        case let .open(lid, look, pupil):
-            if monochromeStroke != nil {
-                // Template: round eye cut-outs, the only eye that survives at 18 pt.
-                ForEach([false, true], id: \.self) { m in
-                    Circle().fill(ink)
-                        .frame(width: 32 * s, height: 32 * s)
-                        .position(Face.point(pupil.c, mirror: m, s: s))
-                        .scaleEffect(eyeScale(monochromeStroke), anchor: Face.eyeAnchor(mirror: m))
-                }
-            } else {
-                ForEach([false, true], id: \.self) { m in
-                    ZStack {
-                        Art(lid, mirror: m).fill(ink)
-                        if monochromeStroke == nil {
-                            let dx = (m ? -look.width : look.width) * s
-                            Circle().fill(Theme.coat)
-                                .frame(width: pupil.r * 2 * s, height: pupil.r * 2 * s)
-                                .position(Face.point(pupil.c, mirror: m, s: s))
-                                .offset(x: dx, y: look.height * s)
-                            Circle().fill(Theme.eyeWhite)
-                                .frame(width: 6.4 * s, height: 6.4 * s)
-                                .position(Face.point(CGPoint(x: pupil.c.x + 4, y: pupil.c.y - 5), mirror: m, s: s))
-                                .offset(x: dx, y: look.height * s)
-                        }
-                    }
-                    .clipShape(Art(lid, mirror: m))
-                    .scaleEffect(eyeScale(monochromeStroke), anchor: Face.eyeAnchor(mirror: m))
+                if let arcs = Face.closedEyes(mood) {
+                    Art(arcs).stroke(.black, style: line)
+                } else {
+                    Art(Face.dots).fill(.black)
+                        .offset(x: look.width * s, y: look.height * s)
                 }
             }
-        case let .closed(arc):
-            let w = (monochromeStroke ?? 8) * (monochromeStroke == nil ? 1 : 0.5)
-            ForEach([false, true], id: \.self) { m in
-                Art(arc, mirror: m).stroke(ink, style: StrokeStyle(lineWidth: w * s, lineCap: .round))
-                    .scaleEffect(eyeScale(monochromeStroke), anchor: Face.eyeAnchor(mirror: m))
-            }
+            .scaleEffect(x: 1, y: blink ? 0.1 : 1, anchor: UnitPoint(x: 0.5, y: 32.2 / 72))
         }
     }
-
-    /// The master's realistic eyes are too small to act; mascots read through the eyes. The template needs even more.
-    private func eyeScale(_ monochromeStroke: CGFloat?) -> CGFloat { monochromeStroke == nil ? 1.45 : 1.9 }
 
     // MARK: Life
 
-    /// Blinking, breathing, a glance while thinking, one shake on a scam. Nothing animates in the menu bar.
+    /// Blinking, breathing, one shake on a scam. Nothing animates in the menu bar.
     private func life() async {
         guard animated, !monochrome, !reduceMotion else { return }
         if mood == .guarding {
@@ -166,112 +101,91 @@ struct CocoPet: View {
     }
 }
 
-// MARK: Art
-
 // swiftlint:disable line_length
-/// Master head paths, exported from the Figma file "Coco mascot". Left-side parts mirror for the right.
-private enum Head {
-    static let skull = "M256 151C233 151 212 156 193 169L135 48C132 42 126 43 125 50L111 202C109 221 115 241 126 257L143 287C148 325 168 356 190 383L211 425C221 447 238 461 256 465C274 461 291 447 301 425L322 383C344 356 364 325 369 287L386 257C397 241 403 221 401 202L387 50C386 43 380 42 377 48L319 169C300 156 279 151 256 151Z"
-    static let earInterior = ["M139 91L174 177L137 215C131 202 132 185 133 169L139 91Z"]
-    static let tanMirrored = earInterior +
-        ["M154 285C165 292 179 296 194 294C195 315 203 337 214 355L225 387C205 377 185 357 173 336C164 321 158 303 154 285Z"]
-    static let tan = [
-        "M227 318C230 341 228 358 217 379C213 387 214 397 220 404C229 414 244 416 256 409C268 416 283 414 292 404C298 397 299 387 295 379C284 358 282 341 285 318C274 330 267 351 256 363C245 351 238 330 227 318Z",
-        "M237 427C249 430 263 430 275 427C270 437 263 443 256 445C249 443 242 437 237 427Z"
-    ]
-    static let coatDetails = [
-        "M233 377C243 373 269 373 279 377C282 379 282 384 279 388L265 400C260 404 252 404 247 400L233 388C230 384 230 379 233 377Z",
-        "M252 395H260V412H252V395Z"
-    ]
+
+/// Menu-bar glyph: doberman head in side profile with a collar, eye cut out. Reads as a dog at 16–18 pt.
+struct CocoGlyph: View {
+    private static let box = CGRect(x: 26, y: 20, width: 200, height: 212)
+    private static let head = "M155 28C157 24.6667 159 25.3333 161 30L181 93C193 103.667 199.667 116.667 201 132L198 156C197.333 166 200.333 178 207 192L213 204L127 182L123 170L101 181C96.3334 183 90.6667 183 84 181L42 170C37.3334 168.667 34.3334 165.333 33 160L31 150C30.3334 146.667 32 144.333 36 143L91 132L111 111C119 103.667 128.333 99.3333 139 98L155 28ZM113 124L133 120L126 133L115 132L113 124Z"
+    private static let collar = "M128 193L217 216L221 228H112C119.333 218 124.667 206.333 128 193Z"
+
+    var body: some View {
+        ZStack {
+            Art(Self.head, box: Self.box).fill(.black, style: FillStyle(eoFill: true))
+            Art(Self.collar, box: Self.box).fill(.black)
+        }
+    }
 }
 
-// swiftlint:enable line_length
+// MARK: Drawing
 
-/// The expressive layer, left side in head coordinates. The right side is the mirror unless a mood is asymmetric.
 private enum Face {
-    enum Eyes {
-        case open(lid: String, look: CGSize, pupil: (c: CGPoint, r: CGFloat))
-        case closed(arc: String)
+    static let head = "M30.5 19.4 Q36 17.6 41.5 19.4 L51.6 5.6 Q53.6 3.8 53.6 6.4 L50.4 27 C54 35 52.4 44 45.6 50 L42.4 57 Q36 62.4 29.6 57 L26.4 50 C19.6 44 18 35 21.6 27 L18.4 6.4 Q18.4 3.8 20.4 5.6 Z"
+    static let tan = [
+        "M21.6 23.6 L20.4 9.6 L28.6 20 Q24.6 21 21.6 23.6 Z",
+        "M50.4 23.6 L51.6 9.6 L43.4 20 Q47.4 21 50.4 23.6 Z",
+        "M27.5 41 C30 38.5 33.5 39 36 42 C38.5 39 42 38.5 44.5 41 C44.5 45 43.5 48 42.6 51 L42 57 Q36 62 30 57 L29.4 51 C28.5 48 27.5 45 27.5 41 Z"
+    ]
+    static let nose = "M32.6 43.6 H39.4 Q40.6 43.6 40 44.7 L37.3 47.3 Q36 48.4 34.7 47.3 L32 44.7 Q31.4 43.6 32.6 43.6 Z"
+    static let philtrum = "M36 48 V50.4"
+    static let smile = "M31.5 49.8 Q33.8 52.8 36 50.4 Q38.2 52.8 40.5 49.8"
+    static let flat = "M32.5 51 Q36 50 39.5 51"
+    static let tongue = "M33.7 51.6 V55 Q36 58.6 38.3 55 V51.6"
+    static let sternBrows = "M26.6 27.8 L32.6 30.2 M45.4 27.8 L39.4 30.2"
+    /// Ellipse rx 2.4, ry 1.6 at the origin; placed per side by `browTransform`.
+    static let brow = "M-2.4 0 C-2.4 -0.88 -1.33 -1.6 0 -1.6 C1.33 -1.6 2.4 -0.88 2.4 0 C2.4 0.88 1.33 1.6 0 1.6 C-1.33 1.6 -2.4 0.88 -2.4 0 Z"
+    static let dots = "M28.2 32.2 C28.2 31.1 29.1 30.2 30.2 30.2 C31.3 30.2 32.2 31.1 32.2 32.2 C32.2 33.3 31.3 34.2 30.2 34.2 C29.1 34.2 28.2 33.3 28.2 32.2 Z M39.8 32.2 C39.8 31.1 40.7 30.2 41.8 30.2 C42.9 30.2 43.8 31.1 43.8 32.2 C43.8 33.3 42.9 34.2 41.8 34.2 C40.7 34.2 39.8 33.3 39.8 32.2 Z"
+
+    // swiftlint:enable line_length
+
+    static func closedEyes(_ mood: Mood) -> String? {
+        switch mood {
+        case .sleeping: "M28 32 Q30.2 34.2 32.4 32 M39.6 32 Q41.8 34.2 44 32"
+        case .happy: "M28 33.4 Q30.2 30.4 32.4 33.4 M39.6 33.4 Q41.8 30.4 44 33.4"
+        default: nil
+        }
     }
 
-    struct Brow {
-        var d: String
+    static func look(_ mood: Mood) -> CGSize {
+        switch mood {
+        case .thinking: CGSize(width: 0.8, height: -0.9)
+        case .alert: CGSize(width: 1.3, height: 0.2)
+        case .guarding: CGSize(width: 0, height: 0.6)
+        default: .zero
+        }
+    }
+
+    static func browTransform(_ mood: Mood, left: Bool) -> CGAffineTransform {
         var dy: CGFloat = 0
-    }
-
-    static let eyeLine = UnitPoint(x: 0.5, y: (255 - Art.origin.y) / Art.box)
-
-    static func eyeAnchor(mirror: Bool) -> UnitPoint { anchor(CGPoint(x: 192, y: 250), mirror: mirror) }
-    static func browAnchor(mirror: Bool) -> UnitPoint { anchor(CGPoint(x: 205, y: 232), mirror: mirror) }
-
-    private static func anchor(_ p: CGPoint, mirror: Bool) -> UnitPoint {
-        UnitPoint(x: ((mirror ? 512 - p.x : p.x) - Art.origin.x) / Art.box, y: (p.y - Art.origin.y) / Art.box)
-    }
-
-    private static let lidOpen = "M167 255C178 240 205 239 218 255C205 269 179 269 167 255Z"
-    private static let lidWary = "M167 257C180 246 205 245 218 256C205 268 179 268 167 257Z"
-    private static let lidStern = "M166 247C183 247 206 250 220 259C207 273 178 272 166 247Z"
-    private static let browNeutral = "M174 225C178 216 188 212 199 215C208 217 215 223 218 231C203 228 188 227 174 230V225Z"
-    private static let browStern = "M164 216C184 209 211 218 228 243C210 238 186 233 164 226Z"
-
-    static let tongue = "M245 409H267V418C267 432 245 432 245 418Z"
-
-    static func eyes(_ mood: Mood) -> Eyes {
-        let centre = CGPoint(x: 193, y: 255)
+        var angle: CGFloat = 0
         switch mood {
-        case .sleeping: return .closed(arc: "M170 252C181 264 204 264 215 252")
-        case .happy: return .closed(arc: "M170 259C180 244 205 244 215 259")
-        case .idle: return .open(lid: lidOpen, look: .zero, pupil: (centre, 10.5))
-        case .thinking: return .open(lid: lidOpen, look: CGSize(width: 5, height: -5), pupil: (centre, 10))
-        case .alert: return .open(lid: lidWary, look: CGSize(width: 10, height: 1), pupil: (centre, 10))
-        case .guarding: return .open(lid: lidStern, look: .zero, pupil: (CGPoint(x: 196, y: 259), 11))
+        case .thinking: dy = left ? 0 : -2.4
+        case .alert: dy = left ? 0.8 : -2.6
+        case .guarding: angle = left ? 20 : -20
+        default: break
         }
-    }
-
-    /// (left, right) brows. Right brow paths are authored on the left and mirrored.
-    static func brows(_ mood: Mood) -> (Brow, Brow) {
-        switch mood {
-        case .sleeping: (Brow(d: browNeutral, dy: 4), Brow(d: browNeutral, dy: 4))
-        case .idle, .happy: (Brow(d: browNeutral), Brow(d: browNeutral))
-        case .thinking: (Brow(d: browNeutral), Brow(d: browNeutral, dy: -9))
-        case .alert: (Brow(d: browNeutral, dy: 5), Brow(d: browNeutral, dy: -15))
-        case .guarding: (Brow(d: browStern), Brow(d: browStern))
-        }
-    }
-
-    static func point(_ p: CGPoint, mirror: Bool, s: CGFloat) -> CGPoint {
-        let x = mirror ? 512 - p.x : p.x
-        return CGPoint(x: (x - Art.origin.x) * s, y: (p.y - Art.origin.y) * s)
+        return CGAffineTransform(translationX: left ? 29.2 : 42.8, y: 27.2 + dy).rotated(by: angle * .pi / 180)
     }
 }
 
-/// An SVG path (absolute M L H V C Z only) drawn in the head's square crop, optionally mirrored about x = 256.
+/// An SVG path (absolute M L H V C Q Z only) drawn from a square-fitted `box` of its own coordinate space.
 struct Art: Shape {
-    static let origin = CGPoint(x: 32, y: 30)
-    static let box: CGFloat = 448
-
     let d: String
-    var mirror = false
-    var dy: CGFloat = 0
+    var box = CGRect(x: 0, y: 0, width: 72, height: 72)
+    var transform: CGAffineTransform = .identity
 
-    init(_ d: String, mirror: Bool = false, dy: CGFloat = 0) {
+    init(_ d: String, box: CGRect = CGRect(x: 0, y: 0, width: 72, height: 72), transform: CGAffineTransform = .identity) {
         self.d = d
-        self.mirror = mirror
-        self.dy = dy
-    }
-
-    var animatableData: CGFloat {
-        get { dy }
-        set { dy = newValue }
+        self.box = box
+        self.transform = transform
     }
 
     func path(in rect: CGRect) -> Path {
-        let s = min(rect.width, rect.height) / Self.box
-        var t = CGAffineTransform(translationX: rect.midX - Self.box * s / 2, y: rect.midY - Self.box * s / 2)
+        let s = min(rect.width, rect.height) / max(box.width, box.height)
+        let fit = CGAffineTransform(translationX: rect.midX, y: rect.midY)
             .scaledBy(x: s, y: s)
-            .translatedBy(x: -Self.origin.x, y: -Self.origin.y + dy)
-        if mirror { t = t.translatedBy(x: 512, y: 0).scaledBy(x: -1, y: 1) }
-        return Self.parse(d).applying(t)
+            .translatedBy(x: -box.midX, y: -box.midY)
+        return Self.parse(d).applying(transform.concatenating(fit))
     }
 
     static func parse(_ d: String) -> Path {
@@ -279,18 +193,22 @@ struct Art: Shape {
         var nums: [CGFloat] = []
         var cmd: Character = "M"
         var cur = CGPoint.zero
+        func pt(_ i: Int) -> CGPoint { CGPoint(x: nums[i], y: nums[i + 1]) }
         func flush() {
-            switch cmd {
-            case "M" where nums.count >= 2: cur = CGPoint(x: nums[0], y: nums[1]); p.move(to: cur)
-            case "L" where nums.count >= 2: cur = CGPoint(x: nums[0], y: nums[1]); p.addLine(to: cur)
-            case "H" where nums.count >= 1: cur.x = nums[0]; p.addLine(to: cur)
-            case "V" where nums.count >= 1: cur.y = nums[0]; p.addLine(to: cur)
-            case "C" where nums.count >= 6:
-                cur = CGPoint(x: nums[4], y: nums[5])
-                p.addCurve(to: cur, control1: CGPoint(x: nums[0], y: nums[1]), control2: CGPoint(x: nums[2], y: nums[3]))
-            case "Z": p.closeSubpath()
-            default: break
-            }
+            var i = 0
+            repeat {
+                switch cmd {
+                case "M" where nums.count >= i + 2: cur = pt(i); p.move(to: cur); i += 2; cmd = "L"
+                case "L" where nums.count >= i + 2: cur = pt(i); p.addLine(to: cur); i += 2
+                case "H" where nums.count >= i + 1: cur.x = nums[i]; p.addLine(to: cur); i += 1
+                case "V" where nums.count >= i + 1: cur.y = nums[i]; p.addLine(to: cur); i += 1
+                case "Q" where nums.count >= i + 4: cur = pt(i + 2); p.addQuadCurve(to: cur, control: pt(i)); i += 4
+                case "C" where nums.count >= i + 6:
+                    cur = pt(i + 4); p.addCurve(to: cur, control1: pt(i), control2: pt(i + 2)); i += 6
+                case "Z": p.closeSubpath(); i = nums.count
+                default: i = nums.count
+                }
+            } while i < nums.count
             nums.removeAll()
         }
         var token = ""
@@ -299,7 +217,7 @@ struct Art: Shape {
             token = ""
         }
         for ch in d {
-            if "MLHVCZ".contains(ch) {
+            if "MLHVCQZ".contains(ch) {
                 endToken(); flush(); cmd = ch
             } else if ch == " " || ch == "," {
                 endToken()
@@ -319,10 +237,10 @@ struct Art: Shape {
         ForEach(Mood.allCases, id: \.self) { m in
             VStack {
                 CocoPet(mood: m).frame(width: 96, height: 96)
-                CocoPet(mood: m, monochrome: true, animated: false).frame(width: 18, height: 18)
                 Text(m.rawValue).font(.caption)
             }
         }
+        CocoGlyph().frame(width: 18, height: 18)
     }
     .padding(24)
 }
