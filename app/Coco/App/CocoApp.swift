@@ -1,5 +1,4 @@
 import AppKit
-import CocoCore
 import SwiftUI
 
 @main
@@ -13,14 +12,13 @@ struct CocoApp: App {
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private var statusItem: NSStatusItem?
+    private var model: AppModel?
+    private var statusItem: StatusItemController?
 
     func applicationDidFinishLaunching(_: Notification) {
-        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        let image = NSImage(systemSymbolName: "dog.fill", accessibilityDescription: "Coco")
-        image?.isTemplate = true
-        item.button?.image = image
-        item.button?.setAccessibilityLabel("Coco, all quiet")
-        statusItem = item
+        let model = AppModel()
+        self.model = model
+        statusItem = StatusItemController(model: model)
+        if ProcessInfo.processInfo.arguments.contains("--demo") { model.playDemo() }
     }
 }

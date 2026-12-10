@@ -2,3 +2,4 @@
 --exclude app/Packages/CocoCore/.build,app/Coco.xcodeproj
 --maxwidth 140
 --disable trailingCommas
+--minversion 0.64.8
