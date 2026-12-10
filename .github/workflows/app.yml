@@ -15,7 +15,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: brew install xcodegen swiftlint swiftformat && brew upgrade swiftformat swiftlint || true
+        run: |
+          brew install xcodegen swiftlint
+          # Pin SwiftFormat to the version in .swiftformat (--minversion) so CI and local agree.
+          curl -fsSL -o /tmp/sf.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.8/swiftformat.zip
+          unzip -o -q /tmp/sf.zip -d /usr/local/bin && chmod +x /usr/local/bin/swiftformat && swiftformat --version
       - name: Lint
         run: swiftlint --strict && swiftformat --lint .
       - name: Egress invariant
