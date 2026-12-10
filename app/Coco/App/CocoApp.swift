@@ -16,6 +16,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
 
     func applicationDidFinishLaunching(_: Notification) {
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
+            Task { await Snapshot.run(to: URL(fileURLWithPath: args[i + 1])) }
+            return
+        }
         let model = AppModel()
         self.model = model
         statusItem = StatusItemController(model: model)
