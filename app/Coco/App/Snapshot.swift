@@ -42,7 +42,6 @@ enum Snapshot {
                    to: dir.appending(path: "command-\(suffix).png"))
             let sample = OutboundMessage(channel: .imessage, handle: "+91 98765 43210", body: "I'll be late, home by 9 pm.")
             render(ConfirmSheet(name: "Mom", message: sample, back: {}, cancel: {}, send: {}).padding(16)
-                .frame(height: 300, alignment: .top)
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous)),
                 width: 440, dark: dark, to: dir.appending(path: "confirm-\(suffix).png"))
             render(
