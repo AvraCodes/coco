@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: brew install xcodegen swiftlint swiftformat
+        run: brew install xcodegen swiftlint swiftformat && brew upgrade swiftformat swiftlint || true
       - name: Lint
         run: swiftlint --strict && swiftformat --lint .
       - name: Egress invariant
