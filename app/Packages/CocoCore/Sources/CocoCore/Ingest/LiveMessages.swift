@@ -104,7 +104,29 @@ public struct LiveMessages: InboxSource {
         if data.starts(with: Data("bplist".utf8)) {
             return (try? NSKeyedUnarchiver.unarchivedObject(ofClass: NSAttributedString.self, from: data))?.string
         }
-        return (NSUnarchiver.unarchiveObject(with: data) as? NSAttributedString)?.string
+        return typedstreamString(data)
+    }
+
+    /// Reads the first NSString out of a typedstream by hand. NSUnarchiver raises an uncatchable
+    /// Objective-C exception on unknown classes, which would crash the app on one odd message.
+    /// Layout after the "NSString" class name: … 0x2B ('+'), length (1 byte, or 0x81 + UInt16 LE, or 0x82 + UInt32 LE), UTF-8.
+    static func typedstreamString(_ data: Data) -> String? {
+        let b = [UInt8](data)
+        guard let name = b.firstRange(of: Array("NSString".utf8)),
+              var i = b[name.upperBound...].firstIndex(of: 0x2B)
+        else { return nil }
+        i += 1
+        guard i < b.count else { return nil }
+        var length = Int(b[i])
+        i += 1
+        if length == 0x81 || length == 0x82 {
+            let width = length == 0x81 ? 2 : 4
+            guard i + width <= b.count else { return nil }
+            length = b[i ..< i + width].reversed().reduce(0) { $0 << 8 | Int($1) }
+            i += width
+        }
+        guard length > 0, i + length <= b.count else { return nil }
+        return String(bytes: b[i ..< i + length], encoding: .utf8)
     }
 
     /// Apple epoch (2001-01-01): nanoseconds on modern macOS, seconds on old rows.

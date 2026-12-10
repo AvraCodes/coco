@@ -83,6 +83,14 @@ struct LiveMessagesTests {
         #expect(batch.cursor == 3)
     }
 
+    @Test func typedstreamParserHandlesLongTextAndGarbage() {
+        let long = String(repeating: "KYC pending, update now. ", count: 20) // > 255 bytes: multi-byte length
+        let typed = NSArchiver.archivedData(withRootObject: NSAttributedString(string: long))
+        #expect(LiveMessages.typedstreamString(typed) == long)
+        #expect(LiveMessages.typedstreamString(Data("NSString+".utf8)) == nil)
+        #expect(LiveMessages.typedstreamString(Data([0x00, 0xFF, 0x2B])) == nil)
+    }
+
     @Test func convertsAppleEpochNanosAndSeconds() {
         let expected = Date(timeIntervalSince1970: 1_765_000_000)
         let seconds = Int64(expected.timeIntervalSinceReferenceDate)
