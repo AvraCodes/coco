@@ -3,10 +3,9 @@ import SwiftUI
 
 /// Design tokens. Semantic system colors only, so light/dark/increased-contrast come for free.
 enum Theme {
-    static let tan = Color(red: 0.784, green: 0.455, blue: 0.227) // #C8743A, Coco's markings
-    static let coat = Color(red: 0.110, green: 0.098, blue: 0.090) // #1C1917
-    static let eyeWhite = Color(red: 0.969, green: 0.953, blue: 0.922)
-    static let tongue = Color(red: 0.886, green: 0.427, blue: 0.482)
+    static let tan = Color(red: 0.878, green: 0.537, blue: 0.227) // #E0893A, Coco's markings
+    static let coat = Color(red: 0.247, green: 0.247, blue: 0.247) // #3F3F3F
+    static let tongue = Color(red: 0.918, green: 0.353, blue: 0.278) // #EA5A47
     static let danger = Color(nsColor: .systemRed)
     static let caution = Color(nsColor: .systemOrange)
     static let ok = Color(nsColor: .systemGreen)
