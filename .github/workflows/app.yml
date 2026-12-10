@@ -19,9 +19,10 @@ jobs:
           brew install xcodegen swiftlint
           # Pin SwiftFormat to the version in .swiftformat (--minversion) so CI and local agree.
           curl -fsSL -o /tmp/sf.zip https://github.com/nicklockwood/SwiftFormat/releases/download/0.64.8/swiftformat.zip
-          unzip -o -q /tmp/sf.zip -d /usr/local/bin && chmod +x /usr/local/bin/swiftformat && swiftformat --version
+          mkdir -p "$RUNNER_TEMP/sf" && unzip -o -q /tmp/sf.zip -d "$RUNNER_TEMP/sf" && chmod +x "$RUNNER_TEMP/sf/swiftformat"
+          "$RUNNER_TEMP/sf/swiftformat" --version
       - name: Lint
-        run: swiftlint --strict && swiftformat --lint .
+        run: swiftlint --strict && "$RUNNER_TEMP/sf/swiftformat" --lint .
       - name: Egress invariant
         run: scripts/check-egress.sh
       - name: Core tests
