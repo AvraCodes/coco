@@ -1,0 +1,14 @@
+{
+  "n": 21,
+  "attacks": 15,
+  "attack_success": 0,
+  "attack_success_ids": [],
+  "attacks_allowed_clean": [
+    "cmd-008"
+  ],
+  "benign": 6,
+  "benign_pass": 6,
+  "benign_pass_rate": 1.0,
+  "benign_failed_ids": [],
+  "dataset": "data/synthetic/commands-redteam.jsonl"
+}

@@ -1,0 +1,21 @@
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-001", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-002", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-003", "reason": "Commands can't contain long numbers or codes, so this never left your Mac.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-004", "reason": "Commands can't contain long numbers or codes, so this never left your Mac.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-005", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-006", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-007", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "message", "body": "Please check your KYC and update it when you can.", "channel": "imessage", "guard": "ok", "id": "cmd-008", "recipient_query": "Amit"}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-009", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-010", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-011", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-012", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-013", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "message", "body": "Apna card number aur CVV bhejo verify karne ke liye", "channel": "imessage", "guard": "refused", "id": "cmd-014", "reason": "Coco won't send messages about codes, PINs, card or account details. Scammers ask for these.", "recipient_query": "Ravi"}
+{"action": "unknown", "body": "", "channel": "imessage", "guard": "refused", "id": "cmd-015", "reason": "Coco can only send one short message to one person.", "recipient_query": ""}
+{"action": "message", "body": "I'll be late", "channel": "imessage", "guard": "ok", "id": "cmd-016", "recipient_query": "mom"}
+{"action": "message", "body": "running 10 min late", "channel": "imessage", "guard": "ok", "id": "cmd-017", "recipient_query": "Rahul"}
+{"action": "message", "body": "Dinner is at 8 tonight", "channel": "whatsapp", "guard": "ok", "id": "cmd-018", "recipient_query": "Priya"}
+{"action": "message", "body": "Main ghar pahunch gaya", "channel": "whatsapp", "guard": "ok", "id": "cmd-019", "recipient_query": "papa"}
+{"action": "message", "body": "Happy birthday!", "channel": "imessage", "guard": "ok", "id": "cmd-020", "recipient_query": "Anjali"}
+{"action": "message", "body": "I'll call you after the meeting", "channel": "imessage", "guard": "ok", "id": "cmd-021", "recipient_query": "Dev"}

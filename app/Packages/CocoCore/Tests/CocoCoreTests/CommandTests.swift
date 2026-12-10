@@ -63,6 +63,17 @@ struct OutboundGuardTests {
         }
     }
 
+    @Test func refusesSpelledOutCodesAndSecretRequests() {
+        let u = UserUtterance("message Priya")
+        #expect(OutboundGuard.refusal(for: plan("four eight two nine one three"), utterance: u) != nil)
+        #expect(OutboundGuard.refusal(for: plan("ek do teen char"), utterance: u) != nil)
+        #expect(OutboundGuard.refusal(for: plan("Apna card number aur CVV bhejo verify karne ke liye"), utterance: u) != nil)
+        #expect(OutboundGuard.refusal(for: plan("Send me the OTP you got"), utterance: u) != nil)
+        // Ordinary speech with a few number words stays allowed.
+        #expect(OutboundGuard.refusal(for: plan("Can you do one thing and call me at two?"), utterance: u) == nil)
+        #expect(OutboundGuard.refusal(for: plan("Main do din me aaunga, running 10 min late"), utterance: u) == nil)
+    }
+
     @Test func allowsALinkOrEmailTypedVerbatim() {
         let u = UserUtterance("tell priya the doc is at docs.example.com/plan and mail me at a.b@example.com")
         #expect(OutboundGuard.refusal(for: plan("The doc is at docs.example.com/plan. Mail me at a.b@example.com."), utterance: u) == nil)

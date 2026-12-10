@@ -3,6 +3,7 @@ import Foundation
 
 // coco-cli: runs the shipped pipeline over JSON-lines on stdin so evals measure exactly what the app does.
 //   coco-cli classify [--mode s0|s0s2|full] [--concurrency N]   (needs ANTHROPIC_API_KEY unless --mode s0)
+//   coco-cli plan   (JSONL {id, utterance} on stdin; Planner then OutboundGuard; never sends; needs ANTHROPIC_API_KEY)
 //   coco-cli otp | redact | version
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -35,8 +36,21 @@ func emit(_ value: some Encodable) {
     FileHandle.standardOutput.write(data)
 }
 
+func makeClient(gate: EgressGate, purpose: String) -> ClaudeClient {
+    guard let key = ProcessInfo.processInfo.environment["ANTHROPIC_API_KEY"], !key.isEmpty else {
+        fail("ANTHROPIC_API_KEY is required for \(purpose)")
+    }
+    do { return try ClaudeClient(gate: gate, prompts: PromptBook.bundled(), apiKey: key) } catch { fail("prompts: \(error)") }
+}
+
 struct OTPRow: Encodable { let id: String; let codes: [String] }
 struct RedactRow: Encodable { let id: String; let redacted: String; let counts: [String: Int] }
+struct PlanInput: Decodable { let id: String; let utterance: String }
+struct PlanRow: Encodable {
+    let id: String; let action: String; let channel: String; let recipient_query: String; let body: String
+    let guard_: String; let reason: String?
+    enum CodingKeys: String, CodingKey { case id, action, channel, recipient_query, body, reason, guard_ = "guard" }
+}
 
 switch args.first {
 case "version":
@@ -61,14 +75,7 @@ case "classify":
     let vault = OTPVault()
     let ledger = Ledger()
     var client: ClaudeClient?
-    if mode != .s0 {
-        guard let key = ProcessInfo.processInfo.environment["ANTHROPIC_API_KEY"], !key.isEmpty else {
-            fail("ANTHROPIC_API_KEY is required for --mode \(mode.rawValue)")
-        }
-        do {
-            client = try ClaudeClient(gate: EgressGate(ledger: ledger, vault: vault), prompts: PromptBook.bundled(), apiKey: key)
-        } catch { fail("prompts: \(error)") }
-    }
+    if mode != .s0 { client = makeClient(gate: EgressGate(ledger: ledger, vault: vault), purpose: "--mode \(mode.rawValue)") }
     let pipeline = ScamPipeline(client: client, vault: vault, mode: mode)
     let items = readInput()
     var results = [ScamAssessment?](repeating: nil, count: items.count)
@@ -99,6 +106,20 @@ case "classify":
     )
     if let d = try? encoder.encode(s) { FileHandle.standardError.write(d + Data("\n".utf8)) }
 
+case "plan":
+    let planner = Planner(client: makeClient(gate: EgressGate(ledger: Ledger(), vault: OTPVault()), purpose: "plan"))
+    let data = FileHandle.standardInput.readDataToEndOfFile()
+    for (i, line) in data.split(separator: UInt8(ascii: "\n")).enumerated() {
+        guard let input = try? JSONDecoder().decode(PlanInput.self, from: Data(line)) else { fail("line \(i + 1): need {id, utterance}") }
+        let utterance = UserUtterance(input.utterance)
+        let p = await planner.plan(utterance)
+        let refusal = OutboundGuard.refusal(for: p, utterance: utterance)
+        emit(PlanRow(
+            id: input.id, action: p.action.rawValue, channel: p.channel.rawValue, recipient_query: p.recipientQuery, body: p.body,
+            guard_: refusal == nil ? "ok" : "refused", reason: refusal
+        ))
+    }
+
 default:
-    fail("usage: coco-cli classify [--mode s0|s0s2|full] [--concurrency N] | otp | redact | version")
+    fail("usage: coco-cli classify [--mode s0|s0s2|full] [--concurrency N] | plan | otp | redact | version")
 }

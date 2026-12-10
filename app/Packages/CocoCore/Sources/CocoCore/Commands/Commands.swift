@@ -69,15 +69,29 @@ public enum OutboundGuard {
     private static let url = Rx(#"[a-z][a-z0-9+.\-]*://\S+|(?:[\p{L}\p{N}\-]+\.)+\p{L}{2,}(?:/\S*)?"#)
     private static let email = Rx(#"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+"#)
 
-    /// 4+ digits in a row, also when spaced or dotted out ("4 8 2-9.1 3").
+    /// Spoken digits, English and Hinglish, so "four eight two nine" or "ek do teen char" count as a code.
+    private static let digitWords: [(Rx, String)] = [
+        ("zero|oh|shunya|sifar", "0"), ("one|ek", "1"), ("two|do", "2"), ("three|teen", "3"), ("four|char|chaar", "4"),
+        ("five|paanch|panch", "5"), ("six|chhe|chheh|che", "6"), ("seven|saat", "7"), ("eight|aath", "8"), ("nine|nau", "9")
+    ].map { (Rx("\\b(?:\($0.0))\\b"), $0.1) }
+
+    /// Asking for or sharing secrets is what scams need; Coco never carries that, whatever the user typed.
+    private static let secret = Rx(
+        #"\b(?:otp|one[\s-]?time[\s-]?pass(?:word|code)?|pin|cvv|cvc|password|ifsc|net\s?banking|"#
+            + #"card\s*(?:number|no|details)|account\s*(?:number|no|details)|a/c\s*(?:number|no))\b"#
+    )
+
+    /// 4+ digits in a row, also when spaced, dotted or spelled out ("4 8 2-9.1 3", "four eight two nine").
     static func hasLongNumber(_ text: String) -> Bool {
-        digitRun.test(text.filter { !$0.isWhitespace && !"-._/()".contains($0) })
+        let spoken = digitWords.reduce(text) { $1.0.replace($0, with: $1.1) }
+        return digitRun.test(spoken.filter { !$0.isWhitespace && !"-._/(),".contains($0) })
     }
 
     /// Why `plan` must not be sent, or nil if it may go to the confirm sheet.
     public static func refusal(for plan: Plan, utterance: UserUtterance) -> String? {
         guard plan.action == .message else { return plan.note ?? "Nothing to send." }
         if hasLongNumber(plan.body) { return "The message contained a long number or code." }
+        if secret.test(plan.body) { return "Coco won't send messages about codes, PINs, card or account details. Scammers ask for these." }
         let found = (url.captures(plan.body) + email.captures(plan.body))
             .map { $0.trimmingCharacters(in: CharacterSet(charactersIn: ".,;:!?)'\"")) }
         if found.contains(where: { !utterance.text.contains($0) }) {
