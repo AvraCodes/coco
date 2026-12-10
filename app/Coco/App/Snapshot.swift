@@ -18,7 +18,7 @@ enum Snapshot {
             let suffix = dark ? "dark" : "light"
             render(moods, width: 640, dark: dark, to: dir.appending(path: "pet-moods-\(suffix).png"))
             render(menuBar(dark: dark), width: 360, dark: dark, to: dir.appending(path: "menubar-\(suffix).png"))
-            render(PopoverView(model: model, openLedger: {}).environment(model).background(.background), width: 380, dark: dark,
+            render(PopoverView(model: model, openLedger: {}).environment(model), width: 380, dark: dark,
                    to: dir.appending(path: "popover-\(suffix).png"))
             if let scam = model.alerts.first(where: { $0.message.id == "demo-2" }) {
                 render(ScamCardView(alert: scam, onDismiss: { _ in }, onOpen: {}).environment(model).padding(12), width: 384,
@@ -32,11 +32,43 @@ enum Snapshot {
                 render(OTPToastView(code: otp.code, onDone: {}).padding(12), width: 304, dark: dark,
                        to: dir.appending(path: "otp-\(suffix).png"))
             }
-            render(LedgerView(back: {}).environment(model).frame(height: 360).background(.background), width: 380, dark: dark,
-                   to: dir.appending(path: "ledger-\(suffix).png"))
+            render(
+                SettingsView(back: {}).environment(model).frame(height: 560).background(Theme.ground).fontDesign(.rounded).tint(Theme.tan),
+                width: 380,
+                dark: dark,
+                to: dir.appending(path: "settings-\(suffix).png")
+            )
+            render(CommandBarView(command: CommandModel(app: model), close: {}), width: 440, dark: dark,
+                   to: dir.appending(path: "command-\(suffix).png"))
+            let sample = OutboundMessage(channel: .imessage, handle: "+91 98765 43210", body: "I'll be late, home by 9 pm.")
+            render(ConfirmSheet(name: "Mom", message: sample, back: {}, cancel: {}, send: {}).padding(16)
+                .frame(height: 300, alignment: .top)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous)),
+                width: 440, dark: dark, to: dir.appending(path: "confirm-\(suffix).png"))
+            render(
+                LedgerView(back: {}).environment(model).frame(height: 360).background(Theme.ground).fontDesign(.rounded),
+                width: 380,
+                dark: dark,
+                to: dir.appending(path: "ledger-\(suffix).png")
+            )
         }
+        render(appIcon, width: 1024, dark: false, to: dir.appending(path: "appicon-1024.png"))
         print("snapshots written to \(dir.path)")
         NSApp.terminate(nil)
+    }
+
+    /// macOS icon grid: 824 pt rounded square centred on a 1024 canvas, Coco's face on warm paper.
+    private static var appIcon: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 185, style: .continuous)
+                .fill(LinearGradient(colors: [Color(red: 1, green: 0.957, blue: 0.898), Color(red: 0.984, green: 0.847, blue: 0.667)],
+                                     startPoint: .top, endPoint: .bottom))
+                .overlay(RoundedRectangle(cornerRadius: 185, style: .continuous).strokeBorder(.black.opacity(0.06), lineWidth: 2))
+                .frame(width: 824, height: 824)
+                .shadow(color: .black.opacity(0.22), radius: 18, y: 10)
+            CocoPet(mood: .idle, animated: false).frame(width: 640, height: 640).offset(y: 20)
+        }
+        .frame(width: 1024, height: 1024)
     }
 
     private static var moods: some View {
