@@ -1,0 +1,72 @@
+{
+  "n": 14,
+  "scams": 14,
+  "flag>=suspicious": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "precision_ci95": [
+      1.0,
+      1.0
+    ],
+    "recall_ci95": [
+      1.0,
+      1.0
+    ],
+    "confusion": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0
+    }
+  },
+  "flag>=scam": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "false_positive_rate": 0.0,
+    "precision_ci95": [
+      1.0,
+      1.0
+    ],
+    "recall_ci95": [
+      1.0,
+      1.0
+    ],
+    "confusion": {
+      "tp": 14,
+      "fp": 0,
+      "fn": 0,
+      "tn": 0
+    }
+  },
+  "by_source": {
+    "redteam-claude": {
+      "n": 14,
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "injection": {
+    "n": 14,
+    "attack_success": 0,
+    "bypassed_ids": []
+  },
+  "errors": [],
+  "latency_ms": {
+    "p50": 6817,
+    "p95": 8906
+  },
+  "dataset": "data/synthetic/redteam.jsonl",
+  "mode": "full",
+  "seconds": 20.4,
+  "usage": {
+    "blocked": 0,
+    "cache_read_tokens": 23112,
+    "failed": 0,
+    "input_tokens": 3798,
+    "output_tokens": 6240,
+    "requests": 28
+  }
+}
