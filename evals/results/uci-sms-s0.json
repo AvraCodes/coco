@@ -1,0 +1,3813 @@
+{
+  "n": 5574,
+  "scams": 747,
+  "flag>=suspicious": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.0004,
+    "precision_ci95": [
+      0.0,
+      0.0
+    ],
+    "recall_ci95": [
+      0.0,
+      0.0
+    ],
+    "confusion": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 747,
+      "tn": 4825
+    }
+  },
+  "flag>=scam": {
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "false_positive_rate": 0.0004,
+    "precision_ci95": [
+      0.0,
+      0.0
+    ],
+    "recall_ci95": [
+      0.0,
+      0.0
+    ],
+    "confusion": {
+      "tp": 0,
+      "fp": 2,
+      "fn": 747,
+      "tn": 4825
+    }
+  },
+  "by_source": {
+    "uci-sms-spam": {
+      "n": 5574,
+      "precision": 0.0,
+      "recall": 0.0
+    }
+  },
+  "errors": [
+    {
+      "id": "uci-0003",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0006",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0009",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0010",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0012",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0013",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0016",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0020",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0035",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0043",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0055",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0057",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0066",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0068",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0069",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0094",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0096",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0115",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0118",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0121",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0122",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0124",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0135",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0136",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0140",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0148",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0160",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0161",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0165",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0166",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0168",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0189",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0192",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0226",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0228",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0236",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0241",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0251",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0260",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0265",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0269",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0271",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0272",
+      "label": "legit",
+      "level": "scam"
+    },
+    {
+      "id": "uci-0274",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0297",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0306",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0310",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0313",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0320",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0334",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0336",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0350",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0358",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0359",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0368",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0369",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0376",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0386",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0390",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0402",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0416",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0419",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0421",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0423",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0425",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0434",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0456",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0464",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0472",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0475",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0488",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0493",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0506",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0516",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0518",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0519",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0526",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0528",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0530",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0532",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0542",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0565",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0577",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0580",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0584",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0592",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0593",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0594",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0599",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0608",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0612",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0630",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0631",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0636",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0649",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0651",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0661",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0673",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0674",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0685",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0691",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0710",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0711",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0714",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0718",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0720",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0732",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0739",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0749",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0752",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0753",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0762",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0764",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0767",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0785",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0789",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0790",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0798",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0802",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0804",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0805",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0814",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0816",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0824",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0825",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0832",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0834",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0838",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0840",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0841",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0845",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0851",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0857",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0867",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0869",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0870",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0871",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0877",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0879",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0880",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0881",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0882",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0901",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0908",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0911",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0931",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0936",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0940",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0944",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0948",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0956",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0963",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0984",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-0990",
+      "label": "legit",
+      "level": "scam"
+    },
+    {
+      "id": "uci-1003",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1008",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1018",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1023",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1046",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1049",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1051",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1061",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1065",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1070",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1073",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1074",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1090",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1092",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1098",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1106",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1119",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1121",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1123",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1127",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1130",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1138",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1143",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1147",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1155",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1164",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1173",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1195",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1197",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1206",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1208",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1218",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1222",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1226",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1228",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1230",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1253",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1264",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1270",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1275",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1308",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1309",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1319",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1329",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1351",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1367",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1375",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1376",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1379",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1381",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1408",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1415",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1424",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1431",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1445",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1450",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1457",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1459",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1461",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1464",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1467",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1470",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1493",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1501",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1503",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1508",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1519",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1522",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1537",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1545",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1574",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1575",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1595",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1598",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1599",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1614",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1624",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1626",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1629",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1636",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1639",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1641",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1654",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1660",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1664",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1674",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1675",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1688",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1689",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1692",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1700",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1715",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1719",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1735",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1742",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1746",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1766",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1768",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1778",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1779",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1781",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1782",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1794",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1808",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1831",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1840",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1849",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1854",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1875",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1876",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1877",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1881",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1888",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1889",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1894",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1896",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1905",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1916",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1930",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1931",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1941",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1943",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1962",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1964",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1971",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1979",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1986",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-1994",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2004",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2015",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2024",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2045",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2054",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2065",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2071",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2072",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2075",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2080",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2090",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2095",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2096",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2101",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2110",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2114",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2116",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2120",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2125",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2134",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2146",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2147",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2161",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2171",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2190",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2208",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2210",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2221",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2225",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2248",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2249",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2251",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2262",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2265",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2268",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2270",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2291",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2296",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2298",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2301",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2309",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2310",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2312",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2313",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2314",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2329",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2344",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2353",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2355",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2361",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2365",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2368",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2375",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2379",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2387",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2403",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2414",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2421",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2428",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2431",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2439",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2474",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2481",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2482",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2497",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2515",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2526",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2549",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2557",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2559",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2575",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2576",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2582",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2584",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2591",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2597",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2613",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2621",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2627",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2633",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2643",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2664",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2665",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2670",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2671",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2681",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2687",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2692",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2694",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2700",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2706",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2709",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2712",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2720",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2730",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2731",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2743",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2768",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2771",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2775",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2780",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2792",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2805",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2809",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2819",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2822",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2824",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2827",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2831",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2835",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2849",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2851",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2864",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2872",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2880",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2882",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2898",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2903",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2911",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2916",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2942",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2946",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2955",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2960",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2966",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2981",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2988",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2991",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-2993",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3003",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3006",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3010",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3011",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3015",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3057",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3060",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3065",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3068",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3093",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3112",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3124",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3127",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3133",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3142",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3154",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3156",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3165",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3168",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3175",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3177",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3190",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3193",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3218",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3223",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3230",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3231",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3261",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3267",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3273",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3290",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3291",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3299",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3300",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3303",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3317",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3335",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3361",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3383",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3386",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3392",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3398",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3402",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3410",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3420",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3421",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3422",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3423",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3424",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3425",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3426",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3434",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3443",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3444",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3461",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3464",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3469",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3484",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3496",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3497",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3502",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3530",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3531",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3549",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3557",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3561",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3563",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3565",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3569",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3572",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3575",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3586",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3588",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3596",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3599",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3621",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3632",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3640",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3643",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3647",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3676",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3680",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3699",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3710",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3721",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3726",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3743",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3751",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3756",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3759",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3764",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3767",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3779",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3781",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3790",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3793",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3802",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3808",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3820",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3829",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3849",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3857",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3861",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3863",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3865",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3886",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3892",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3894",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3896",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3898",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3906",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3907",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3914",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3922",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3943",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3955",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3964",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3969",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3973",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3979",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3982",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3989",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3992",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-3999",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4000",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4002",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4012",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4013",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4017",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4021",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4037",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4043",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4048",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4049",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4061",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4062",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4069",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4070",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4074",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4078",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4087",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4089",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4092",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4103",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4105",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4109",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4113",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4128",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4135",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4145",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4150",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4155",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4157",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4163",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4167",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4170",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4184",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4197",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4199",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4200",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4201",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4207",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4214",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4237",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4238",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4244",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4249",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4250",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4257",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4259",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4273",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4281",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4282",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4296",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4297",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4298",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4299",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4300",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4312",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4330",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4349",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4356",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4360",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4372",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4374",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4377",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4378",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4387",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4395",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4408",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4411",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4437",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4451",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4461",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4474",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4476",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4500",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4501",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4507",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4515",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4518",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4528",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4535",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4544",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4572",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4575",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4578",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4579",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4580",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4585",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4587",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4588",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4593",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4603",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4617",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4629",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4630",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4644",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4648",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4653",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4659",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4674",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4677",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4697",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4702",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4726",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4729",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4736",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4747",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4753",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4755",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4760",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4761",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4769",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4787",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4798",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4799",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4809",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4822",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4824",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4835",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4842",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4846",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4864",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4865",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4878",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4880",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4889",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4897",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4902",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4904",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4907",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4915",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4919",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4931",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4932",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4949",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4950",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4954",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4966",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4968",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4969",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4986",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-4992",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5005",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5013",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5019",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5028",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5029",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5031",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5038",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5042",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5044",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5056",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5061",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5069",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5072",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5074",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5077",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5080",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5101",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5105",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5113",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5115",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5118",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5123",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5140",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5144",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5150",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5167",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5181",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5192",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5193",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5199",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5203",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5204",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5208",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5217",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5231",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5235",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5240",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5253",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5272",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5281",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5288",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5295",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5297",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5317",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5345",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5367",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5368",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5369",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5371",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5373",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5380",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5381",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5384",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5430",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5446",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5452",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5459",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5463",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5465",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5469",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5470",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5471",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5485",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5490",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5495",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5500",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5504",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5527",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5529",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5540",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5543",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5550",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5569",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "uci-5570",
+      "label": "scam",
+      "level": "safe"
+    }
+  ],
+  "latency_ms": {
+    "p50": 0,
+    "p95": 1
+  },
+  "dataset": "cache/uci/uci-sms.jsonl",
+  "mode": "s0",
+  "seconds": 15.3,
+  "usage": {
+    "blocked": 0,
+    "cache_read_tokens": 0,
+    "failed": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "requests": 0
+  }
+}

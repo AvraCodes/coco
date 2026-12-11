@@ -15,7 +15,7 @@ struct LedgerView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     MenuSection {
                         MenuRow(symbol: "lock", tint: Theme.ok, title: summary,
-                                subtitle: "Only to api.anthropic.com, with codes and numbers removed")
+                                subtitle: "OTP codes never leave this Mac")
                     }
                     if !model.ledger.isEmpty {
                         MenuDivider()
@@ -34,12 +34,10 @@ struct LedgerView: View {
         .padding(.vertical, 6)
     }
 
+    /// Proof line from live state: messages that never left, and requests that did.
     private var summary: String {
-        let sent = model.ledger.filter { $0.outcome == .sent }
-        guard !sent.isEmpty else { return "Nothing has left this Mac" }
-        let bytes = ByteCountFormatter.string(fromByteCount: Int64(sent.reduce(0) { $0 + $1.bytesUp }), countStyle: .file)
-        let blocked = model.blockedCount > 0 ? ", \(model.blockedCount) blocked" : ""
-        return "\(sent.count) sent (\(bytes))\(blocked)"
+        let sent = model.ledger.count { $0.outcome == .sent }
+        return "\(model.keptLocalCount) checked on this Mac · \(sent) sent to Claude"
     }
 
     private func row(_ e: LedgerEntry) -> some View {

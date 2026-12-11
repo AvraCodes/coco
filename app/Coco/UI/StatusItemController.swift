@@ -15,6 +15,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private lazy var command = CommandModel(app: model)
     private var cardDismiss: Task<Void, Never>?
     private var toastDismiss: Task<Void, Never>?
+    private var toastGeneration = 0
 
     init(model: AppModel) {
         self.model = model
@@ -23,11 +24,6 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        popover.contentViewController = NSHostingController(rootView: PopoverView(
-            model: model,
-            openLedger: {},
-            openCommand: { [weak self] in self?.showCommandBar() }
-        ).environment(model))
         model.onMoodChange = { [weak self] mood, scam in self?.render(mood: mood, scam: scam) }
         model.onScam = { [weak self] alert in self?.showCard(alert) }
         model.onOTP = { [weak self] code in self?.showToast(code) }
@@ -60,13 +56,20 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     @objc private func toggle() {
-        if popover.isShown {
-            popover.performClose(nil)
-        } else if let button = item.button {
-            hideCard()
-            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
-            popover.contentViewController?.view.window?.makeKey()
-        }
+        if popover.isShown { popover.performClose(nil) } else { showPopover() }
+    }
+
+    /// A fresh view on every open, so a closed popover never reopens on a stale page.
+    private func showPopover(_ page: PopoverView.Page = .home) {
+        guard let button = item.button else { return }
+        hideCard()
+        popover.contentViewController = NSHostingController(rootView: PopoverView(
+            model: model,
+            openCommand: { [weak self] in self?.showCommandBar() },
+            page: page
+        ).environment(model))
+        popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+        popover.contentViewController?.view.window?.makeKey()
     }
 
     // MARK: Floating panels
@@ -82,17 +85,17 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     private func showCard(_ alert: Alert) {
         guard !popover.isShown else { return } // the popover already shows it
         hideCard()
-        let view = ScamCardView(alert: alert, onDismiss: { [weak self] safe in
-            self?.model.dismiss(alert, markedSafe: safe)
+        let view = ScamCardView(alert: alert, onDismiss: { [weak self] in
+            self?.model.dismiss(alert)
             self?.hideCard()
         }, onOpen: { [weak self] in
-            self?.hideCard()
-            self?.toggle()
+            self?.showPopover(.alert(id: alert.id))
         })
         .environment(model)
         let panel = FloatingPanel(rootView: view, width: 360)
         panel.present(topLeft: anchorPoint(width: 360))
         cardPanel = panel
+        placeToast()
         // Cards fold into the popover after 30 s; the dot and the pet keep the signal.
         cardDismiss = Task { [weak self] in
             try? await Task.sleep(for: .seconds(30))
@@ -104,6 +107,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         cardDismiss?.cancel()
         cardPanel?.dismiss()
         cardPanel = nil
+        placeToast()
     }
 
     func showCommandBar() {
@@ -127,22 +131,38 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
     }
 
     private func showToast(_ code: OTPCode) {
-        toastPanel?.dismiss()
+        hideToast()
+        toastGeneration += 1
+        let generation = toastGeneration
         let panel = FloatingPanel(rootView: OTPToastView(code: code, onDone: { [weak self] in
-            self?.toastPanel?.dismiss()
-            self?.toastPanel = nil
+            // Only this toast: a newer one may have replaced it during the post-copy delay.
+            if self?.toastGeneration == generation { self?.hideToast() }
         }), width: 280)
-        let y = cardPanel == nil ? 0 : 230
-        let p = anchorPoint(width: 280)
-        panel.present(topLeft: NSPoint(x: p.x, y: p.y - CGFloat(y)))
+        panel.present(topLeft: toastTopLeft())
         toastPanel = panel
-        toastDismiss?.cancel()
         toastDismiss = Task { [weak self] in
             try? await Task.sleep(for: .seconds(8))
-            guard !Task.isCancelled, let panel = self?.toastPanel, !panel.isMouseInside else { return }
-            panel.dismiss()
-            self?.toastPanel = nil
+            while !Task.isCancelled, self?.toastPanel?.isMouseInside == true {
+                try? await Task.sleep(for: .seconds(1))
+            }
+            if !Task.isCancelled { self?.hideToast() }
         }
+    }
+
+    private func hideToast() {
+        toastDismiss?.cancel()
+        toastPanel?.dismiss()
+        toastPanel = nil
+    }
+
+    /// Under the scam card when one is showing (never on top of it), else under the menu bar item.
+    private func toastTopLeft() -> NSPoint {
+        let p = anchorPoint(width: 280)
+        return NSPoint(x: p.x, y: cardPanel.map { $0.frame.minY - 8 } ?? p.y)
+    }
+
+    private func placeToast() {
+        toastPanel?.setFrameTopLeftPoint(toastTopLeft())
     }
 }
 
