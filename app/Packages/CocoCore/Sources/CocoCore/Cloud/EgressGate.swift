@@ -35,8 +35,9 @@ public actor EgressGate {
         let model = json?["model"] as? String ?? "?"
         let preview = Self.preview(json)
         func entry(_ outcome: LedgerEntry.Outcome, _ detail: String?) -> LedgerEntry {
-            LedgerEntry(id: UUID(), date: Date(), purpose: purpose, host: host, model: model, bytesUp: body.count,
-                        bytesDown: 0, preview: preview, outcome: outcome, detail: detail)
+            // A blocked body is exactly the one holding a code or number: never write its text to disk or the UI.
+            LedgerEntry(id: UUID(), date: Date(), purpose: purpose, host: host, model: model, bytesUp: body.count, bytesDown: 0,
+                        preview: outcome == .blocked ? "[blocked: \(body.count) bytes]" : preview, outcome: outcome, detail: detail)
         }
 
         guard Self.allowedHosts.contains(host) else {
@@ -79,7 +80,7 @@ public actor EgressGate {
 
     /// Why this payload must not leave, or nil if it is clean.
     func violation(in text: String) async -> String? {
-        let compact = text.filter { !$0.isWhitespace && $0 != "-" }
+        let compact = text.filter { !$0.isWhitespace && !"-.:".contains($0) }
         for code in await vault.activeCodes() where compact.contains(code) {
             return "Contained a one-time code"
         }

@@ -135,7 +135,7 @@ public struct ScamPipeline: Sendable {
             }
             let level = Self.combine(classifier: c, skeptic: sk, heuristics: h)
             let explanation = level == .safe && c.verdict != .safe ? (sk?.reason ?? c.explanation) : c.explanation
-            return done(level, type: level == .safe ? "none" : c.scamType, risk: sk?.revisedRisk ?? c.risk,
+            return done(level, type: level == .safe ? "none" : c.scamType, risk: min(100, max(0, sk?.revisedRisk ?? c.risk)),
                         explanation: explanation, hinglish: c.explanationHinglish, flags: c.redFlags,
                         triage: triage, cls: c, sk: sk)
         } catch {
@@ -159,10 +159,11 @@ public struct ScamPipeline: Sendable {
     static func userTurn(raw: RawMessage, redacted: String, heuristics h: HeuristicResult) -> String {
         var lines = ["<message channel=\"\(raw.channel.rawValue)\" sender=\"\(senderForCloud(raw))\">"]
         if let subject = raw.subject, !subject.isEmpty {
-            lines.append("<subject>\(Redactor.redact(subject, names: false).text)</subject>")
+            lines.append("<subject>\(oneLine(Redactor.redact(subject, names: false).text))</subject>")
         }
-        lines.append("<body>\n\(redacted)\n</body>\n</message>")
-        let signals = h.flags.map { "- \($0.code): \($0.detail)" }
+        lines.append("<body>\n\(neutralize(redacted))\n</body>\n</message>")
+        // Details quote hosts from the message, so they get the same redaction as the body.
+        let signals = h.flags.map { "- \($0.code): \(oneLine(Redactor.redact($0.detail, names: false).text))" }
         lines.append("<local_signals>\n\(signals.isEmpty ? "- none" : signals.joined(separator: "\n"))\n</local_signals>")
         return lines.joined(separator: "\n")
     }
@@ -172,7 +173,7 @@ public struct ScamPipeline: Sendable {
         A first reviewer flagged this message as a likely scam of type "\(claimedType)".
         <message channel="\(raw.channel.rawValue)" sender="\(senderForCloud(raw))">
         <body>
-        \(redacted)
+        \(neutralize(redacted))
         </body>
         </message>
         """
@@ -180,7 +181,17 @@ public struct ScamPipeline: Sendable {
 
     /// Sender IDs like "VM-HDFCBK" are kept (a strong signal); personal numbers and addresses are redacted.
     static func senderForCloud(_ raw: RawMessage) -> String {
-        Redactor.redact(raw.sender, names: false).text.replacingOccurrences(of: "\"", with: "'")
+        oneLine(Redactor.redact(raw.sender, names: false).text).replacingOccurrences(of: "\"", with: "'")
+    }
+
+    /// Untrusted text can't open or close our tags: angle brackets become look-alikes the prompts describe.
+    static func neutralize(_ s: String) -> String {
+        s.replacingOccurrences(of: "<", with: "‹").replacingOccurrences(of: ">", with: "›")
+    }
+
+    /// For attribute and one-line fields: no tag characters, no line breaks.
+    static func oneLine(_ s: String) -> String {
+        neutralize(s).split(whereSeparator: \.isNewline).joined(separator: " ")
     }
 
     static func label(_ raw: RawMessage) -> String {

@@ -10,7 +10,7 @@ public struct OTPCode: Sendable, Hashable, Codable {
 /// Finds one-time codes locally. OTPs never go to any model, ever.
 public enum OTPExtractor {
     private static let keywordThenCode = Rx(
-        #"(?:otp|o\.t\.p|one[- ]time (?:password|code|pin)|verification code|security code|login code|auth(?:entication)? code|\bcode\b|passcode|ओटीपी|पासवर्ड)\D{0,45}?(?<![\d])(\d(?:[ -]?\d){3,7})(?!\d)"#
+        #"(?:otp|o\.t\.p|one[- ]time (?:password|code|pin)|verification code|security code|login code|auth(?:entication)? code|\bcode\b|passcode|ओटीपी|पासवर्ड)\D{0,45}?(?<![\d])(\d(?:[ .:-]?\d){3,7})(?!\d)"#
     )
     private static let codeThenKeyword = Rx(
         #"(?<!\d)(\d{4,8})(?!\d)\D{0,20}?(?:is (?:your|the)|is ur|as your)\s*(?:\w+\s){0,3}?(?:otp|code|verification|one[- ]time|pin|password)"#

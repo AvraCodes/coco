@@ -26,6 +26,7 @@ final class CommandModel {
 
     @ObservationIgnored private let app: AppModel
     @ObservationIgnored private var plan: Plan?
+    @ObservationIgnored private var utterance = UserUtterance("")
     @ObservationIgnored private var request = UUID()
 
     init(app: AppModel) { self.app = app }
@@ -46,6 +47,7 @@ final class CommandModel {
             return
         }
         self.plan = plan
+        self.utterance = utterance
         let choices = await Self.contacts(matching: plan.recipientQuery, phonesOnly: plan.channel == .whatsapp)
         guard request == id else { return }
         switch choices {
@@ -58,9 +60,12 @@ final class CommandModel {
 
     func pick(_ choice: ContactChoice) {
         guard let plan else { return }
-        let message = OutboundMessage(channel: plan.channel, handle: choice.handle, body: plan.body)
-        // The token is taken over exactly what the confirm sheet shows.
-        step = .confirm(name: choice.name, message: message, token: ConfirmToken(confirming: message))
+        // The token is taken over exactly what the confirm sheet shows, and only for a guarded plan.
+        guard let confirmed = ConfirmToken.confirming(plan, to: choice.handle, utterance: utterance) else {
+            step = .failed("Coco won't send that message.")
+            return
+        }
+        step = .confirm(name: choice.name, message: confirmed.message, token: confirmed.token)
     }
 
     /// Only the confirm sheet calls this.
