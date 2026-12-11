@@ -104,6 +104,24 @@ struct RedactorTests {
         let r = Redactor.redact("Pay Rs 49 to ramesh@ybl, mail x@sbi-kyc.in", names: false)
         #expect(r.text == "Pay [AMOUNT_UNDER_100] to [UPI@ybl], mail [EMAIL@sbi-kyc.in]")
     }
+
+    @Test func digitRunsInLinksKeepTheDomainShape() {
+        let r = Redactor.redact("Verify at https://sbi2024-kyc.xyz/verify/20241211?u=99887766 now", names: false)
+        #expect(r.text == "Verify at sbi[N]-kyc.xyz/verify/[N]?[QUERY] now")
+    }
+
+    @Test func dottedOrColonOTPsAreRedacted() {
+        for s in ["Your OTP is 48.29.13", "Your OTP is 48:29:13"] {
+            let otps = OTPExtractor.extract(from: s).map(\.code)
+            #expect(otps == ["482913"], "\(s)")
+            #expect(Redactor.redact(s, otps: otps, names: false).text == "Your OTP is [OTP]")
+        }
+    }
+
+    @Test func rupeePrefixNeedsAWordBoundary() {
+        #expect(Redactor.redact("Pay Rs 49 now", names: false).counts["amount"] == 1)
+        #expect(Redactor.redact("Reply in 24hrs 50 times", names: false).counts["amount"] == nil)
+    }
 }
 
 struct OTPTests {

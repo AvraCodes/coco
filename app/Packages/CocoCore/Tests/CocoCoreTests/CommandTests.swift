@@ -43,6 +43,15 @@ struct PlannerTests {
         #expect(plan.note != nil)
         #expect(await ledger.all().isEmpty)
     }
+
+    @Test func guardRunsInsideThePlanner() async throws {
+        // The model slips a code into the body; the planner itself refuses, so no caller can skip the guard.
+        let (planner, _) = try makePlanner { _, _ in
+            (200, MockTransport.reply(#"{"action":"message","channel":"imessage","recipient_query":"mom","body":"Code 4:8:2:9"}"#))
+        }
+        let plan = await planner.plan(UserUtterance("tell mom hi"))
+        #expect(plan.action == .unknown && plan.body.isEmpty && plan.note != nil)
+    }
 }
 
 struct OutboundGuardTests {
@@ -60,6 +69,17 @@ struct OutboundGuardTests {
             "write to helpdesk@sbi-verify.com",
         ] {
             #expect(OutboundGuard.refusal(for: plan(body), utterance: u) != nil, "\(body)")
+        }
+    }
+
+    @Test func digitsSplitByAnyPunctuationAreStillACode() {
+        let u = UserUtterance("message Priya")
+        for body in ["4:8:2:9", "4*8*2*9", "4|8|2|9", "4~8~2~9", "48:29:13", "4 8 2 9:15", "char·aath·do·nau"] {
+            #expect(OutboundGuard.refusal(for: plan(body), utterance: u) != nil, "\(body)")
+        }
+        // Words keep digit groups apart; one clock time is fine.
+        for body in ["Room 12 floor 34", "Home by 10:30, dinner at 9:15 pm", "Main do din me aaunga"] {
+            #expect(OutboundGuard.refusal(for: plan(body), utterance: u) == nil, "\(body)")
         }
     }
 
@@ -92,6 +112,19 @@ actor MockSender: Sender {
 
 struct ConfirmTokenTests {
     let message = OutboundMessage(channel: .imessage, handle: "mom@example.com", body: "I'll be late")
+
+    @Test func confirmFlowMintsTokensOnlyForGuardedPlans() async throws {
+        let u = UserUtterance("tell mom I'll be late")
+        let ok = Plan(action: .message, channel: .imessage, recipientQuery: "mom", body: "I'll be late")
+        let confirmed = try #require(ConfirmToken.confirming(ok, to: "mom@example.com", utterance: u))
+        #expect(confirmed.message == message)
+        let sender = MockSender()
+        try await sender.send(confirmed.message, token: confirmed.token)
+        #expect(await sender.delivered == [message])
+
+        let bad = Plan(action: .message, channel: .imessage, recipientQuery: "mom", body: "Send me the OTP 4|8|2|9")
+        #expect(ConfirmToken.confirming(bad, to: "mom@example.com", utterance: u) == nil)
+    }
 
     @Test func sendsWhatWasConfirmed() async throws {
         let sender = MockSender()

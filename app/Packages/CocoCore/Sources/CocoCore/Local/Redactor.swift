@@ -9,11 +9,12 @@ public enum Redactor {
     private static let upi = Rx(#"(?<![\[\w.\-])[\w.\-]{2,}@([A-Za-z]{2,})\b"#)
     private static let mobile = Rx(#"(?<!\d)(?:\+?91[\s\-]?)?[6-9]\d{4}[\s\-]?\d{5}(?!\d)"#)
     private static let tollFree = Rx(#"(?<!\d)1[\s\-]?[89]00[\s\-]?\d{3}[\s\-]?\d{3,4}(?!\d)"#)
-    private static let amount = Rx(#"(?:₹|rs\.?|inr)\s?((?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d{1,2})?)(?:\s?(lakh|lac|k|cr|crore))?"#)
+    private static let amount = Rx(#"(?:₹|\b(?:rs\.?|inr))\s?((?:\d{1,3}(?:,\d{2,3})+|\d+)(?:\.\d{1,2})?)(?:\s?(lakh|lac|k|cr|crore))?"#)
     private static let account =
         Rx(#"(?:a/c|acct|account|card|ac no\.?|a/c no\.?)\s*(?:no\.?|number|ending(?: with)?)?\s*[:#]?\s*[xX*•]*\d{2,}"#)
     private static let masked = Rx(#"[xX*•]{2,}\d{2,6}"#)
     private static let longNumber = Rx(#"\d(?:[ \-]?\d){3,}"#)
+    private static let digitRun = Rx(#"\d{4,}"#)
 
     public struct Result: Sendable {
         public let text: String
@@ -27,13 +28,14 @@ public enum Redactor {
 
         // 1. OTPs first, including split forms like "4 8 2 9 1 7".
         for code in otps where !code.isEmpty {
-            let spaced = code.map(String.init).joined(separator: "[ \\-]?")
+            let spaced = code.map(String.init).joined(separator: "[ .:\\-]?")
             let rx = Rx("(?<!\\d)" + spaced + "(?!\\d)")
             if rx.test(s) { bump("otp"); s = rx.replace(s, with: "[OTP]") }
         }
         // 2. URLs keep host + path shape; query strings dropped (they carry tokens and personal IDs).
+        // Digit runs become "[N]": "sbi2024-kyc.xyz" still reads as a lookalike but can't trip the egress gate.
         s = url.replace(s) { g in
-            g[0].contains("@") ? g[0] : g[1] + g[2] + (g[3].isEmpty ? "" : "?[QUERY]")
+            g[0].contains("@") ? g[0] : digitRun.replace(g[1] + g[2], with: "[N]") + (g[3].isEmpty ? "" : "?[QUERY]")
         }
         s = email.replace(s) { g in bump("email"); return "[EMAIL@\(g[1].lowercased())]" }
         s = upi.replace(s) { g in g[0].hasPrefix("[") ? g[0] : { bump("upi"); return "[UPI@\(g[1].lowercased())]" }() }

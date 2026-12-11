@@ -46,12 +46,15 @@ public struct LiveMessages: InboxSource {
             }
             let reader = Task {
                 var cursor = start
+                // Rows past the cursor are read again on the next scan; this keeps them from being yielded twice.
+                var seen: Set<String> = []
                 for await _ in ticks {
                     guard let batch = try? Self.rows(dbPath: path, after: cursor) else { continue }
                     cursor = batch.cursor
-                    for message in batch.messages {
+                    for message in batch.messages where !seen.contains(message.id) {
                         continuation.yield(message)
                     }
+                    seen = Set(batch.messages.map(\.id))
                 }
             }
             continuation.onTermination = { _ in
@@ -71,7 +74,12 @@ public struct LiveMessages: InboxSource {
         }
     }
 
-    /// Incoming messages with ROWID > `after`, and the new cursor (it also moves past skipped rows).
+    /// How many of the newest rows are re-scanned while one of them still has no text.
+    static let holdBack: Int64 = 5
+
+    /// Incoming messages with ROWID > `after`, and the new cursor. The cursor moves past sent and finished rows,
+    /// but stops before an incoming row whose text hasn't landed yet (within the last `holdBack` rows), so the
+    /// next scan picks it up; messages past the cursor come back again then, so callers dedupe by id.
     static func rows(dbPath: String, after: Int64) throws -> (messages: [RawMessage], cursor: Int64) {
         let sql = """
         SELECT m.ROWID, m.text, m.attributedBody, m.service, m.date, m.is_from_me, h.id
@@ -80,13 +88,20 @@ public struct LiveMessages: InboxSource {
         """
         return try query(dbPath, sql) { stmt in
             sqlite3_bind_int64(stmt, 1, after)
-            var cursor = after, out: [RawMessage] = []
-            while sqlite3_step(stmt) == SQLITE_ROW {
+            var cursor = after, firstEmpty: Int64?, out: [RawMessage] = []
+            while true {
+                let rc = sqlite3_step(stmt)
+                if rc == SQLITE_DONE { break }
+                // A partial scan (e.g. SQLITE_BUSY) is thrown away whole, so the cursor and dedupe stay consistent.
+                guard rc == SQLITE_ROW else { throw LiveMessagesError.noFullDiskAccess }
                 let rowID = sqlite3_column_int64(stmt, 0)
                 cursor = rowID
                 guard sqlite3_column_int64(stmt, 5) == 0 else { continue }
-                let body = text(stmt, 1) ?? blob(stmt, 2).flatMap(decodeAttributedBody)
-                guard let body, !body.isEmpty else { continue }
+                let body = text(stmt, 1).flatMap { $0.isEmpty ? nil : $0 } ?? blob(stmt, 2).flatMap(decodeAttributedBody)
+                guard let body, !body.isEmpty else {
+                    firstEmpty = firstEmpty ?? rowID
+                    continue
+                }
                 out.append(RawMessage(
                     id: "chatdb-\(rowID)",
                     channel: text(stmt, 3) == "iMessage" ? .imessage : .sms,
@@ -95,6 +110,7 @@ public struct LiveMessages: InboxSource {
                     receivedAt: appleDate(sqlite3_column_int64(stmt, 4))
                 ))
             }
+            if let firstEmpty { cursor = max(after, firstEmpty - 1, cursor - holdBack) }
             return (out, cursor)
         }
     }
