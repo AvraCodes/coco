@@ -27,4 +27,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         model.startLiveMessages()
         if ProcessInfo.processInfo.arguments.contains("--demo") { model.playDemo() }
     }
+
+    func applicationWillTerminate(_: Notification) { OTPToastView.clearIfOurs() }
 }
