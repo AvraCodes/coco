@@ -21,7 +21,7 @@ struct SettingsView: View {
                                 .accessibilityHidden(true)
                             Text("Saved in Keychain")
                             Spacer(minLength: 6)
-                            Button("Remove", role: .destructive) { model.setAPIKey(nil) }
+                            Button("Remove", role: .destructive) { model.setAPIKey(nil) }.buttonStyle(.glass)
                         }
                         .padding(.horizontal, 9).padding(.vertical, 4)
                     }
@@ -29,7 +29,7 @@ struct SettingsView: View {
                         SecureField("API key", text: $key, prompt: Text(model.hasAPIKey ? "Replace key…" : "sk-ant-…"))
                             .labelsHidden()
                             .onSubmit(save)
-                        Button(saved ? "Saved" : "Save", action: save).disabled(key.isEmpty)
+                        Button(saved ? "Saved" : "Save", action: save).buttonStyle(.glass).disabled(key.isEmpty)
                     }
                     .padding(.horizontal, 9).padding(.vertical, 4)
                     Text("Only messages that need a closer look go to Claude, with codes, numbers and names removed.")

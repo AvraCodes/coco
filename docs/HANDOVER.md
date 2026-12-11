@@ -15,7 +15,9 @@
 - Done: app icon (#12), theme, popover. Still open: shield/diamond logo (Figma candidates A 2:2, B 2:50). Ledger still uses a 4-stat row; convert to list rows if time.
 - UI rules followed (impeccable craft floor): no side-stripe accents, no nested cards, no all-caps kicker labels, one signature move (tan collar line under the charcoal header).
 - **Logo brief from user:** front-facing doberman head breaking out of a diamond/shield outline, tan markings, grey highlight planes, bold flat vector (like a sports/esports mascot mark). "Not the exact same" as their reference: build our own in that style.
-- `Coco --snapshot <dir>` renders all surfaces offline for review.
+- `Coco --snapshot <dir>` renders all surfaces offline (README only: it can't draw Liquid Glass).
+- Liquid Glass (`feat/liquid-glass`, user rejected `.regularMaterial` fakes): card, OTP toast and command bar are real `.glassEffect` panes (`glassSurface()` in Theme.swift, 22 pt corners, concentric insets); actions are `.glass` / `.glassProminent` in a `GlassEffectContainer`; popover stays transparent over the system glass. Floating panels become key on hover (macOS greys prominent glass in non-key windows; they still never take the keyboard on appear).
+- Design review: Debug-only `Coco --preview [names] [--dark] [--backdrop img]` opens each surface on screen over the desktop picture and prints `PREVIEW <name> <windowNumber> <x,y,w,h>`; capture with `screencapture -x -R <x,y,w,h>` (`-l` drops the glass backdrop). One surface per run so it can be key.
 
 ## Spike results (H0)
 - Foundation Models unavailable (`modelNotReady`) → S1 = Haiku 5.5.

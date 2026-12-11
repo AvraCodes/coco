@@ -179,12 +179,16 @@ final class FloatingPanel: NSPanel {
         hasShadow = true
         isMovableByWindowBackground = false
         hidesOnDeactivate = false
-        let host = NSHostingView(rootView: rootView.frame(width: width).fixedSize(horizontal: false, vertical: true))
+        // Like a notification, it floats over whichever app is active: draw glass and controls in their active state.
+        let host = NSHostingView(rootView: rootView.frame(width: width).fixedSize(horizontal: false, vertical: true)
+            .environment(\.appearsActive, true))
         host.sizingOptions = [.intrinsicContentSize]
         contentView = host
         setContentSize(host.fittingSize)
     }
 
+    /// Never made key on hover or appear: a card must not take the keyboard from someone typing in another app.
+    /// Clicking it makes it key (Return/⌘C then work); until then macOS draws the prominent button neutral, like a banner.
     override var canBecomeKey: Bool { true }
 
     var isMouseInside: Bool { frame.contains(NSEvent.mouseLocation) }

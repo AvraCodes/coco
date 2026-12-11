@@ -24,6 +24,8 @@ struct LedgerView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Sized to its rows (up to a cap), so the popover opens to fit instead of clipping a row in half.
+            .frame(maxHeight: 440).fixedSize(horizontal: false, vertical: true)
             MenuDivider()
             MenuSection {
                 Button(role: .destructive) { model.clearLedger() } label: { MenuRow(title: "Clear History") }
@@ -74,7 +76,8 @@ struct PageHeader: View {
     var body: some View {
         HStack {
             Button(action: back) { Label("Back", systemImage: "chevron.left").labelStyle(.iconOnly) }
-                .buttonStyle(.borderless)
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
                 .keyboardShortcut(.cancelAction)
                 .accessibilityLabel("Back")
             Text(title).font(.system(size: 13, weight: .semibold))
