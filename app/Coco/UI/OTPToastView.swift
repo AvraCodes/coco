@@ -20,12 +20,14 @@ struct OTPToastView: View {
             Spacer()
             Button(action: copy) {
                 Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
-                    .frame(minWidth: 70)
+                    .contentTransition(.symbolEffect(.replace))
             }
+            .buttonStyle(.glassProminent)
+            .controlSize(.large)
             .keyboardShortcut("c", modifiers: .command)
         }
-        .padding(14)
-        .glassCard()
+        .padding(.leading, 18).padding(.trailing, 12).padding(.vertical, 12)
+        .glassSurface()
     }
 
     private var spaced: String {

@@ -179,13 +179,21 @@ final class FloatingPanel: NSPanel {
         hasShadow = true
         isMovableByWindowBackground = false
         hidesOnDeactivate = false
-        let host = NSHostingView(rootView: rootView.frame(width: width).fixedSize(horizontal: false, vertical: true))
+        // Like a notification, it floats over whichever app is active: draw glass and controls in their active state.
+        let host = NSHostingView(rootView: rootView.frame(width: width).fixedSize(horizontal: false, vertical: true)
+            .environment(\.appearsActive, true))
         host.sizingOptions = [.intrinsicContentSize]
         contentView = host
         setContentSize(host.fittingSize)
+        host.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+                                            owner: self))
     }
 
     override var canBecomeKey: Bool { true }
+
+    /// Key on hover, never on appear: a card must not take the keyboard from someone typing, but once the pointer is
+    /// on it, Return / ⌘C work and the primary glass button shows its accent (macOS greys it in non-key windows).
+    override func mouseEntered(with _: NSEvent) { makeKey() }
 
     var isMouseInside: Bool { frame.contains(NSEvent.mouseLocation) }
 

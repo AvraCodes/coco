@@ -24,11 +24,18 @@ struct CommandBarView: View {
                 CommandResult(text: text, failed: true, back: command.reset, done: close)
             }
         }
-        .font(.system(size: 13))
-        .padding(.vertical, 10)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .commandSurface()
         .animation(Theme.spring, value: command.step)
         .onExitCommand(perform: close)
+    }
+}
+
+extension View {
+    /// The command bar's chrome: one Spotlight-like glass pane around whichever step is showing.
+    func commandSurface() -> some View {
+        font(.system(size: 13))
+            .padding(.vertical, 12)
+            .glassSurface(radius: 26)
     }
 }
 
@@ -100,10 +107,13 @@ struct ContactPicker: View {
             .frame(maxHeight: 240)
             .fixedSize(horizontal: false, vertical: true)
             MenuDivider()
-            HStack {
-                Button("Back", action: back)
-                Spacer()
-                Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
+            GlassEffectContainer(spacing: 8) {
+                HStack {
+                    Button("Back", action: back)
+                    Spacer()
+                    Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
+                }
+                .buttonStyle(.glass)
             }
             .padding(.horizontal, 14).padding(.top, 2)
         }
@@ -124,8 +134,12 @@ struct CommandResult: View {
                 .accessibilityHidden(true)
             Text(text).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
-            if let back { Button("Back", action: back) }
-            Button("Done", action: done).keyboardShortcut(.defaultAction)
+            GlassEffectContainer(spacing: 8) {
+                HStack(spacing: 8) {
+                    if let back { Button("Back", action: back).buttonStyle(.glass) }
+                    Button("Done", action: done).buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
+                }
+            }
         }
         .padding(.horizontal, 14)
         .accessibilityElement(children: .contain)
@@ -173,21 +187,13 @@ struct ConfirmSheet: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 4)
             MenuDivider()
-            HStack {
-                Button("Back", action: back)
-                Spacer()
-                Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
-                Button {
-                    // Keyboard only: a stray click must not send.
-                    guard let event = NSApp.currentEvent, event.type == .keyDown, event.modifierFlags.contains(.command) else { return }
-                    send()
-                } label: {
-                    Text(armed ? (imessage ? "Send ⌘↩" : "Open WhatsApp ⌘↩") : "Arming…").frame(minWidth: 96)
+            GlassEffectContainer(spacing: 8) {
+                HStack(spacing: 8) {
+                    Button("Back", action: back).buttonStyle(.glass)
+                    Spacer()
+                    Button("Cancel", action: cancel).buttonStyle(.glass).keyboardShortcut(.cancelAction)
+                    sendButton
                 }
-                .buttonStyle(.borderedProminent)
-                .keyboardShortcut(.return, modifiers: .command)
-                .disabled(!armed)
-                .accessibilityHint("Press Command-Return to send")
             }
             .padding(.horizontal, 14).padding(.top, 2)
         }
@@ -195,5 +201,19 @@ struct ConfirmSheet: View {
             try? await Task.sleep(for: .seconds(1))
             armed = true
         }
+    }
+
+    private var sendButton: some View {
+        Button {
+            // Keyboard only: a stray click must not send.
+            guard let event = NSApp.currentEvent, event.type == .keyDown, event.modifierFlags.contains(.command) else { return }
+            send()
+        } label: {
+            Text(armed ? (imessage ? "Send ⌘↩" : "Open WhatsApp ⌘↩") : "Arming…").frame(minWidth: 96)
+        }
+        .buttonStyle(.glassProminent)
+        .keyboardShortcut(.return, modifiers: .command)
+        .disabled(!armed)
+        .accessibilityHint("Press Command-Return to send")
     }
 }

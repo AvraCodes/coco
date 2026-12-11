@@ -3,17 +3,12 @@ import CocoCore
 import SwiftUI
 
 /// `Coco --snapshot <dir>`: renders every surface to PNG (light + dark) from the demo inbox, offline.
-/// Used for design review and the README. Materials render flatter than on screen.
+/// Used for the README. Offscreen renders can't draw Liquid Glass: use `--preview` for design review.
 @MainActor
 enum Snapshot {
     static func run(to dir: URL) async {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let model = AppModel(offline: true)
-        if let url = Bundle.main.url(forResource: "demo-inbox", withExtension: "json"),
-           let data = try? Data(contentsOf: url), let items = try? JSONDecoder().decode([RawMessage].self, from: data)
-        {
-            for m in items { await model.receive(m) }
-        }
+        let model = await demoModel()
         for dark in [false, true] {
             let suffix = dark ? "dark" : "light"
             render(moods, width: 640, dark: dark, to: dir.appending(path: "pet-moods-\(suffix).png"))
@@ -58,6 +53,17 @@ enum Snapshot {
         NSApp.terminate(nil)
     }
 
+    /// An offline model fed the bundled demo inbox.
+    static func demoModel() async -> AppModel {
+        let model = AppModel(offline: true)
+        if let url = Bundle.main.url(forResource: "demo-inbox", withExtension: "json"),
+           let data = try? Data(contentsOf: url), let items = try? JSONDecoder().decode([RawMessage].self, from: data)
+        {
+            for m in items { await model.receive(m) }
+        }
+        return model
+    }
+
     /// macOS icon grid: 824 pt rounded square centred on a 1024 canvas, Coco's face on warm paper.
     private static var appIcon: some View {
         ZStack {
@@ -86,10 +92,7 @@ enum Snapshot {
     }
 
     /// A command-bar step in the panel chrome `CommandBarView` gives it.
-    private static func commandPanel(_ step: some View) -> some View {
-        step.font(.system(size: 13)).padding(.vertical, 10)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
-    }
+    static func commandPanel(_ step: some View) -> some View { step.commandSurface() }
 
     /// Stand-in for NSPopover's material, which an offscreen render doesn't draw.
     private static func popoverGround(_ dark: Bool) -> Color { dark ? Color(white: 0.17) : Color(white: 0.965) }

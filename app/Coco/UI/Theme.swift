@@ -10,9 +10,11 @@ enum Theme {
     static let danger = Color(nsColor: .systemRed)
     static let caution = Color(nsColor: .systemOrange)
     static let ok = Color(nsColor: .systemGreen)
-    static let cardRadius: CGFloat = 12
+    static let cardRadius: CGFloat = 22
     static let rowRadius: CGFloat = 8
     static let pad: CGFloat = 14
+    /// Inset content (a quoted message, a note) follows the corners of the surface around it.
+    static let inset = ConcentricRectangle(corners: .concentric(minimum: .fixed(rowRadius)), isUniform: true)
 
     static let spring = Animation.spring(response: 0.35, dampingFraction: 0.72)
     static let gentle = Animation.spring(response: 0.5, dampingFraction: 0.85)
@@ -34,18 +36,22 @@ struct ThreatLevelStyle {
     let symbol: String
 }
 
-/// Floating surface (alert card, code toast): the system popover material, a hairline edge, a soft shadow.
-struct GlassCard: ViewModifier {
+/// Floating surface (alert card, code toast, command bar): a real Liquid Glass pane.
+/// It also sets the container shape, so inset content can use `ConcentricRectangle()` and stay concentric.
+struct GlassSurface: ViewModifier {
     var radius: CGFloat = Theme.cardRadius
+    /// Only for meaning (severity); nil keeps the glass neutral.
+    var tint: Color?
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
-            .background(.regularMaterial, in: shape)
-            .overlay(shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
-            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
+            .containerShape(shape)
+            .glassEffect(.regular.tint(tint), in: shape)
     }
 }
 
 extension View {
-    func glassCard(radius: CGFloat = Theme.cardRadius) -> some View { modifier(GlassCard(radius: radius)) }
+    func glassSurface(radius: CGFloat = Theme.cardRadius, tint: Color? = nil) -> some View {
+        modifier(GlassSurface(radius: radius, tint: tint))
+    }
 }

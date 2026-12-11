@@ -46,6 +46,8 @@ struct PopoverView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Sized to its rows (up to a cap), so the popover opens to fit instead of clipping a row in half.
+            .frame(maxHeight: 520).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.vertical, 6)
     }
@@ -75,6 +77,8 @@ struct PopoverView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Sized to its rows (up to a cap), so the popover opens to fit instead of clipping a row in half.
+            .frame(maxHeight: 400).fixedSize(horizontal: false, vertical: true)
             MenuDivider()
             actions
         }
@@ -201,9 +205,11 @@ struct CodeCopy: View {
                 OTPToastView.copyToClipboard(code)
                 withAnimation(Theme.spring) { copied = true }
             } label: {
-                Image(systemName: copied ? "checkmark" : "doc.on.doc").frame(width: 14)
+                Image(systemName: copied ? "checkmark" : "doc.on.doc").contentTransition(.symbolEffect(.replace))
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.glass)
+            .buttonBorderShape(.circle)
+            .controlSize(.small)
             .help("Copy code")
             .accessibilityLabel(copied ? "Copied" : "Copy code")
         }

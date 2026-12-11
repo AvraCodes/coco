@@ -28,7 +28,11 @@ struct ScamCardView: View {
             actions
         }
         .padding(14)
-        .background { if floating { Color.clear.glassCard() } }
+        .containerShape(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
+        .background {
+            // Glass only when it floats over the desktop; inside the popover the system glass is already there.
+            if floating { Color.clear.glassSurface(tint: a.level == .scam ? Theme.danger.opacity(0.05) : nil) }
+        }
         .animation(Theme.gentle, value: showDetails)
         .accessibilityElement(children: .contain)
     }
@@ -71,7 +75,7 @@ struct ScamCardView: View {
             .lineLimit(5)
             .padding(9)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
+            .background(Color.primary.opacity(0.05), in: Theme.inset)
             .textSelection(.enabled)
     }
 
@@ -100,7 +104,7 @@ struct ScamCardView: View {
             Image(systemName: "lock.shield.fill").foregroundStyle(Theme.danger)
         }
         .padding(10)
-        .background(Theme.danger.opacity(0.08), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
+        .background(Theme.danger.opacity(0.08), in: Theme.inset)
     }
 
     private var advice: some View {
@@ -130,16 +134,19 @@ struct ScamCardView: View {
     }
 
     private var actions: some View {
-        HStack(spacing: 8) {
-            Button(showDetails ? "Hide Reasoning" : "Why?") { showDetails.toggle() }
-            Spacer()
-            if let onOpen {
-                Button("Open Coco", action: onOpen).buttonStyle(.link).font(.system(size: 12))
+        GlassEffectContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                Button(showDetails ? "Hide Reasoning" : "Why?") { showDetails.toggle() }
+                    .buttonStyle(.glass)
+                Spacer()
+                if let onOpen {
+                    Button("Open Coco", action: onOpen).buttonStyle(.glass)
+                }
+                Button("Done", action: onDismiss)
+                    .buttonStyle(.glassProminent)
+                    .keyboardShortcut(.defaultAction)
             }
-            Button("Done", action: onDismiss)
-                .keyboardShortcut(.defaultAction)
         }
-        .controlSize(.small)
     }
 }
 
@@ -182,6 +189,6 @@ struct AgentRow: View {
             Text(text).font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
         .padding(8)
-        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
+        .background(Color.primary.opacity(0.04), in: Theme.inset)
     }
 }

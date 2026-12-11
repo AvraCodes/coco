@@ -21,6 +21,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { await Snapshot.run(to: URL(fileURLWithPath: args[i + 1])) }
             return
         }
+        #if DEBUG
+            if let i = args.firstIndex(of: "--preview") {
+                let names = args.dropFirst(i + 1).first.flatMap { $0.hasPrefix("--") ? nil : $0 }
+                let only = Set(names?.split(separator: ",").map(String.init) ?? [])
+                let backdrop = args.firstIndex(of: "--backdrop").flatMap { $0 + 1 < args.count ? URL(fileURLWithPath: args[$0 + 1]) : nil }
+                Task { await Preview.run(only: only, dark: args.contains("--dark"), backdrop: backdrop) }
+                return
+            }
+        #endif
         let model = AppModel()
         self.model = model
         statusItem = StatusItemController(model: model)
