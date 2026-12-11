@@ -7,8 +7,8 @@ final class HotKey {
     private var handler: EventHandlerRef?
     private let action: () -> Void
 
-    /// ⌥Space by default.
-    init(keyCode: UInt32 = UInt32(kVK_Space), modifiers: UInt32 = UInt32(optionKey), action: @escaping () -> Void) {
+    /// ⌥⇧Space by default (plain ⌥Space is often taken by launchers such as Droppy or Raycast).
+    init(keyCode: UInt32 = UInt32(kVK_Space), modifiers: UInt32 = UInt32(optionKey | shiftKey), action: @escaping () -> Void) {
         self.action = action
         var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, _, ctx in
