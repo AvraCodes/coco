@@ -21,3 +21,4 @@ evals/cache/
 
 # agent worktrees
 .claude/worktrees/
+graphify-out/

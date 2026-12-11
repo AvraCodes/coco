@@ -1,102 +1,100 @@
 import SwiftUI
 
-// MARK: List primitives
+// MARK: Menu-style primitives (the language of macOS menu bar extras: Wi-Fi, Bluetooth, Control Center)
 
-/// A titled group of rows in one rounded container: the only container style on the home page.
-struct ListSection<Content: View>: View {
+/// A group of rows with an optional small heading. No box: sections are separated by `MenuDivider`.
+struct MenuSection<Content: View>: View {
     let title: String?
     @ViewBuilder var content: Content
 
-    init(_ title: String?, @ViewBuilder content: () -> Content) {
+    init(_ title: String? = nil, @ViewBuilder content: () -> Content) {
         self.title = title
         self.content = content()
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             if let title {
-                Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
-                    .padding(.leading, 4)
+                Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
+                    .padding(.horizontal, 14).padding(.top, 6).padding(.bottom, 3)
                     .accessibilityAddTraits(.isHeader)
             }
-            VStack(spacing: 0) { content }
-                .background(Theme.card, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.hairline))
+            VStack(spacing: 0) { content }.padding(.horizontal, 5)
         }
     }
 }
 
-struct ListRow<Accessory: View>: View {
-    let symbol: String
-    let tint: Color
+/// One line (plus an optional quiet second line): monochrome symbol, title, trailing detail.
+struct MenuRow<Accessory: View>: View {
+    var symbol: String?
+    var tint: Color = .secondary
     let title: String
     var subtitle: String?
-    var chevron: String?
+    var chevron = false
     @ViewBuilder var accessory: Accessory
 
     var body: some View {
-        HStack(spacing: 12) {
-            IconBadge(symbol: symbol, tint: tint)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13, weight: .medium)).lineLimit(2).multilineTextAlignment(.leading)
+        HStack(spacing: 9) {
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: 13)).foregroundStyle(tint)
+                    .frame(width: 18).accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 13)).lineLimit(1)
                 if let subtitle {
-                    Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
-                        .multilineTextAlignment(.leading)
+                    Text(subtitle).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
-            Spacer(minLength: 8)
+            Spacer(minLength: 6)
             accessory
-            if let chevron {
-                Image(systemName: chevron).font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary)
+            if chevron {
+                Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold)).foregroundStyle(.tertiary)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 9)
+        .padding(.vertical, subtitle == nil ? 5 : 4)
+        .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }
 
-extension ListRow where Accessory == EmptyView {
-    init(symbol: String, tint: Color, title: String, subtitle: String? = nil, chevron: String? = nil) {
+extension MenuRow where Accessory == EmptyView {
+    init(symbol: String? = nil, tint: Color = .secondary, title: String, subtitle: String? = nil, chevron: Bool = false) {
         self.init(symbol: symbol, tint: tint, title: title, subtitle: subtitle, chevron: chevron) { EmptyView() }
     }
 }
 
-struct IconBadge: View {
-    let symbol: String
-    let tint: Color
-    var body: some View {
-        Image(systemName: symbol)
-            .font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(tint)
-            .frame(width: 28, height: 28)
-            .background(tint.opacity(0.15), in: Circle())
-            .accessibilityHidden(true)
+extension MenuRow where Accessory == Text {
+    /// A row with a quiet trailing value ("11:02", "Nothing today").
+    init(symbol: String? = nil, tint: Color = .secondary, title: String, subtitle: String? = nil, detail: String,
+         chevron: Bool = false)
+    {
+        self.init(symbol: symbol, tint: tint, title: title, subtitle: subtitle, chevron: chevron) {
+            Text(detail).font(.system(size: 12).monospacedDigit()).foregroundStyle(.secondary)
+        }
     }
 }
 
-struct RowDivider: View {
-    var body: some View { Theme.hairline.frame(height: 1).padding(.leading, 52) }
+struct MenuDivider: View {
+    var body: some View { Divider().padding(.horizontal, 14).padding(.vertical, 5) }
 }
 
-/// Rows that act as buttons get a quiet hover/press wash instead of button chrome.
-struct RowButtonStyle: ButtonStyle {
+/// Rows that act as buttons get the inset rounded hover of a menu item, never button chrome.
+struct MenuButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        RowHover(pressed: configuration.isPressed) { configuration.label }
+        MenuHover(pressed: configuration.isPressed) { configuration.label }
     }
 }
 
-private struct RowHover<Label: View>: View {
+private struct MenuHover<Label: View>: View {
     let pressed: Bool
     @ViewBuilder var label: Label
     @State private var hovering = false
     var body: some View {
         label
-            .background(Color.primary.opacity(pressed ? 0.08 : hovering ? 0.04 : 0))
+            .background(Color.primary.opacity(pressed ? 0.12 : hovering ? 0.07 : 0),
+                        in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .onHover { hovering = $0 }
     }
 }
-
-// An alert as a list row. Open, it shows the exact words that gave it away and the decisions.

@@ -12,9 +12,9 @@ struct OTPToastView: View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(code.service.map { "Code for \($0)" } ?? "One-time code")
-                    .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                 Text(spaced)
-                    .font(.system(size: 26, weight: .semibold, design: .rounded).monospacedDigit())
+                    .font(.system(size: 22, weight: .semibold).monospacedDigit())
                     .accessibilityLabel(code.code.map(String.init).joined(separator: " "))
             }
             Spacer()
@@ -22,8 +22,6 @@ struct OTPToastView: View {
                 Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
                     .frame(minWidth: 70)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(copied ? Theme.ok : Theme.tan)
             .keyboardShortcut("c", modifiers: .command)
         }
         .padding(14)

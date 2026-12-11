@@ -18,7 +18,7 @@ enum Snapshot {
             let suffix = dark ? "dark" : "light"
             render(moods, width: 640, dark: dark, to: dir.appending(path: "pet-moods-\(suffix).png"))
             render(menuBar(dark: dark), width: 360, dark: dark, to: dir.appending(path: "menubar-\(suffix).png"))
-            render(PopoverView(model: model, openLedger: {}).environment(model), width: 380, dark: dark,
+            render(PopoverView(model: model, openLedger: {}).environment(model).background(popoverGround(dark)), width: 320, dark: dark,
                    to: dir.appending(path: "popover-\(suffix).png"))
             if let scam = model.alerts.first(where: { $0.message.id == "demo-2" }) {
                 render(ScamCardView(alert: scam, onDismiss: { _ in }, onOpen: {}).environment(model).padding(12), width: 384,
@@ -33,8 +33,8 @@ enum Snapshot {
                        to: dir.appending(path: "otp-\(suffix).png"))
             }
             render(
-                SettingsView(back: {}).environment(model).frame(height: 560).background(Theme.ground).fontDesign(.rounded).tint(Theme.tan),
-                width: 380,
+                SettingsView(back: {}).environment(model).frame(width: 320, height: 560).background(popoverGround(dark)),
+                width: 320,
                 dark: dark,
                 to: dir.appending(path: "settings-\(suffix).png")
             )
@@ -45,8 +45,8 @@ enum Snapshot {
                 .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous)),
                 width: 440, dark: dark, to: dir.appending(path: "confirm-\(suffix).png"))
             render(
-                LedgerView(back: {}).environment(model).frame(height: 360).background(Theme.ground).fontDesign(.rounded),
-                width: 380,
+                LedgerView(back: {}).environment(model).frame(width: 320, height: 360).background(popoverGround(dark)),
+                width: 320,
                 dark: dark,
                 to: dir.appending(path: "ledger-\(suffix).png")
             )
@@ -82,6 +82,9 @@ enum Snapshot {
         .padding(20)
         .background(.background)
     }
+
+    /// Stand-in for NSPopover's material, which an offscreen render doesn't draw.
+    private static func popoverGround(_ dark: Bool) -> Color { dark ? Color(white: 0.17) : Color(white: 0.965) }
 
     private static func menuBar(dark: Bool) -> some View {
         HStack(spacing: 18) {

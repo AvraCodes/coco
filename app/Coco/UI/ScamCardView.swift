@@ -6,6 +6,8 @@ struct ScamCardView: View {
     let alert: Alert
     /// Popover variant: no pet, no advice list (both are one glance away), quote kept.
     var compact = false
+    /// Floating panel gets its own surface; inside the popover the card is plain content.
+    var floating = true
     var onDismiss: (Bool) -> Void
     var onOpen: (() -> Void)?
     @Environment(AppModel.self) private var model
@@ -18,7 +20,7 @@ struct ScamCardView: View {
         VStack(alignment: .leading, spacing: 12) {
             header
             Text(explanation)
-                .font(.system(size: 15, weight: .medium))
+                .font(.system(size: 13, weight: .semibold))
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             quote
@@ -27,9 +29,8 @@ struct ScamCardView: View {
             if showDetails { details.transition(.opacity.combined(with: .move(edge: .top))) }
             actions
         }
-        .padding(16)
-        .glassCard()
-        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).strokeBorder(style.tint.opacity(0.35)))
+        .padding(14)
+        .background { if floating { Color.clear.glassCard() } }
         .animation(Theme.gentle, value: showDetails)
         .accessibilityElement(children: .contain)
     }
@@ -41,18 +42,17 @@ struct ScamCardView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             // The popover header already shows Coco; the compact card leads with the severity instead.
-            if !compact { CocoPet(mood: a.level == .scam ? .guarding : .alert).frame(width: 40, height: 40) }
+            if !compact { CocoPet(mood: a.level == .scam ? .guarding : .alert).frame(width: 28, height: 28) }
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(style.title).font(.system(size: 15, weight: .semibold))
+                    Text(style.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(style.tint)
                     if a.contested { Pill(text: "Agents disagree", tint: .secondary) }
                     if a.offline { Pill(text: "Checked on this Mac", tint: .secondary) }
                 }
                 Text("\(channelLabel) from \(sender) · \(alert.date.formatted(date: .omitted, time: .shortened))")
-                    .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                    .font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 0)
-            Image(systemName: style.symbol).foregroundStyle(style.tint).font(.system(size: 18)).accessibilityHidden(true)
         }
     }
 
@@ -69,10 +69,10 @@ struct ScamCardView: View {
     /// The message with the red-flag phrases highlighted (tint + underline, so color isn't the only signal).
     private var quote: some View {
         Text(highlighted)
-            .font(.system(size: 13))
-            .lineSpacing(2)
+            .font(.system(size: 12))
+            .lineSpacing(1.5)
             .lineLimit(5)
-            .padding(10)
+            .padding(9)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: Theme.rowRadius, style: .continuous))
             .textSelection(.enabled)
@@ -108,12 +108,12 @@ struct ScamCardView: View {
 
     private var advice: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("What to do").font(.system(size: 13, weight: .semibold))
+            Text("What to do").font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary)
             Bullet("Don't open the link, call back, or share any code or PIN.")
             Bullet("Report it on Chakshu (sancharsaathi.gov.in).")
             Bullet("Lost money? Call 1930 now or file at cybercrime.gov.in.")
         }
-        .font(.system(size: 13))
+        .font(.system(size: 12))
     }
 
     private var details: some View {
@@ -134,20 +134,16 @@ struct ScamCardView: View {
 
     private var actions: some View {
         HStack(spacing: 8) {
-            Button("Mark safe") { onDismiss(true) }
-                .buttonStyle(.bordered)
-            Button(showDetails ? "Hide reasoning" : "Why?") { showDetails.toggle() }
-                .buttonStyle(.bordered)
+            Button("Mark as Safe") { onDismiss(true) }
+            Button(showDetails ? "Hide Reasoning" : "Why?") { showDetails.toggle() }
             Spacer()
             if let onOpen {
-                Button("Open Coco", action: onOpen).buttonStyle(.borderless).font(.system(size: 13))
+                Button("Open Coco", action: onOpen).buttonStyle(.link).font(.system(size: 12))
             }
-            Button("Got it") { onDismiss(false) }
-                .buttonStyle(.borderedProminent)
-                .tint(style.tint)
+            Button("Done") { onDismiss(false) }
                 .keyboardShortcut(.defaultAction)
         }
-        .controlSize(.regular)
+        .controlSize(.small)
     }
 }
 
