@@ -4,11 +4,9 @@ import SwiftUI
 /// The scam alert: what it is, one plain sentence why, the exact phrases that gave it away, what to do.
 struct ScamCardView: View {
     let alert: Alert
-    /// Popover variant: no pet, no advice list (both are one glance away), quote kept.
-    var compact = false
     /// Floating panel gets its own surface; inside the popover the card is plain content.
     var floating = true
-    var onDismiss: (Bool) -> Void
+    var onDismiss: () -> Void
     var onOpen: (() -> Void)?
     @Environment(AppModel.self) private var model
     @State private var showDetails = false
@@ -25,7 +23,7 @@ struct ScamCardView: View {
                 .accessibilityAddTraits(.isHeader)
             quote
             if a.isInjectionAttempt { injectionBanner }
-            if !compact { advice }
+            advice
             if showDetails { details.transition(.opacity.combined(with: .move(edge: .top))) }
             actions
         }
@@ -41,8 +39,7 @@ struct ScamCardView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
-            // The popover header already shows Coco; the compact card leads with the severity instead.
-            if !compact { CocoPet(mood: a.level == .scam ? .guarding : .alert).frame(width: 28, height: 28) }
+            CocoPet(mood: a.level == .scam ? .guarding : .alert).frame(width: 28, height: 28)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(style.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(style.tint)
@@ -134,13 +131,12 @@ struct ScamCardView: View {
 
     private var actions: some View {
         HStack(spacing: 8) {
-            Button("Mark as Safe") { onDismiss(true) }
             Button(showDetails ? "Hide Reasoning" : "Why?") { showDetails.toggle() }
             Spacer()
             if let onOpen {
                 Button("Open Coco", action: onOpen).buttonStyle(.link).font(.system(size: 12))
             }
-            Button("Done") { onDismiss(false) }
+            Button("Done", action: onDismiss)
                 .keyboardShortcut(.defaultAction)
         }
         .controlSize(.small)

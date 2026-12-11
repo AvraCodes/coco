@@ -18,14 +18,14 @@ enum Snapshot {
             let suffix = dark ? "dark" : "light"
             render(moods, width: 640, dark: dark, to: dir.appending(path: "pet-moods-\(suffix).png"))
             render(menuBar(dark: dark), width: 360, dark: dark, to: dir.appending(path: "menubar-\(suffix).png"))
-            render(PopoverView(model: model, openLedger: {}).environment(model).background(popoverGround(dark)), width: 320, dark: dark,
+            render(PopoverView(model: model).environment(model).background(popoverGround(dark)), width: 320, dark: dark,
                    to: dir.appending(path: "popover-\(suffix).png"))
             if let scam = model.alerts.first(where: { $0.message.id == "demo-2" }) {
-                render(ScamCardView(alert: scam, onDismiss: { _ in }, onOpen: {}).environment(model).padding(12), width: 384,
+                render(ScamCardView(alert: scam, onDismiss: {}, onOpen: {}).environment(model).padding(12), width: 384,
                        dark: dark, to: dir.appending(path: "card-kyc-\(suffix).png"))
             }
             if let inj = model.alerts.first(where: { $0.message.id == "demo-4" }) {
-                render(ScamCardView(alert: inj, onDismiss: { _ in }, onOpen: {}).environment(model).padding(12), width: 384,
+                render(ScamCardView(alert: inj, onDismiss: {}, onOpen: {}).environment(model).padding(12), width: 384,
                        dark: dark, to: dir.appending(path: "card-injection-\(suffix).png"))
             }
             if let otp = model.latestOTP {

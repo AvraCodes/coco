@@ -46,6 +46,7 @@ final class AppModel {
     @ObservationIgnored private var moodReset: Task<Void, Never>?
     @ObservationIgnored private var demoTask: Task<Void, Never>?
     @ObservationIgnored private let offline: Bool
+    @ObservationIgnored private var dot = false
 
     /// `offline` ignores the Keychain key (snapshots and tests never touch the network).
     init(offline: Bool = false) {
@@ -57,9 +58,10 @@ final class AppModel {
         hasAPIKey = !offline && Keychain.apiKey() != nil
         rebuildPipeline()
         Task { [ledgerStore] in
-            let existing = await ledgerStore.all()
-            self.ledger = existing
-            for await entry in await ledgerStore.updates() { self.ledger.append(entry) }
+            // Subscribe before loading so nothing recorded in between is lost; skip what all() already returned.
+            let updates = await ledgerStore.updates()
+            self.ledger = await ledgerStore.all()
+            for await entry in updates where !self.ledger.contains(where: { $0.id == entry.id }) { self.ledger.append(entry) }
         }
     }
 
@@ -109,23 +111,14 @@ final class AppModel {
         alerts.insert(alert, at: 0)
         alerts = Array(alerts.prefix(100))
 
-        switch assessment.level {
-        case .scam:
-            set(.guarding, sticky: true)
-            onScam?(alert)
-        case .suspicious:
-            set(.alert, sticky: true)
-            onScam?(alert)
-        case .safe:
-            if busy == 0, !hasUnseenScam { set(.sleeping, after: .seconds(1.2), via: .idle) }
-        }
+        if assessment.level != .safe { onScam?(alert) }
+        settleMood()
     }
 
-    func dismiss(_ alert: Alert, markedSafe: Bool = false) {
+    func dismiss(_ alert: Alert) {
         guard let i = alerts.firstIndex(where: { $0.id == alert.id }) else { return }
         alerts[i].dismissed = true
-        if activeAlerts.isEmpty { set(.happy, sticky: false, after: .seconds(1.6), via: .sleeping) }
-        _ = markedSafe // shortcut: no local allowlist yet; add per-sender allowlist when live ingestion ships
+        settleMood(afterDismiss: true)
     }
 
     func clearLedger() {
@@ -140,9 +133,13 @@ final class AppModel {
               let data = try? Data(contentsOf: url), let source = try? ReplaySource(jsonData: data, interval: .seconds(5))
         else { return }
         isPlayingDemo = true
+        // Demo ids are fixed, so a replay would duplicate alert ids; drop the previous run's alerts.
+        alerts.removeAll { $0.id.hasPrefix("demo-") }
+        settleMood()
         demoTask = Task {
             for await message in source.messages() { await receive(message) }
-            isPlayingDemo = false
+            // A stopped demo's tail must not flip the flag of a demo started after it.
+            if !Task.isCancelled { isPlayingDemo = false }
         }
     }
 
@@ -153,12 +150,28 @@ final class AppModel {
 
     // MARK: Mood
 
+    /// The one place the resting mood and the menu-bar dot are derived from `activeAlerts`.
+    private func settleMood(afterDismiss: Bool = false) {
+        if hasUnseenScam {
+            set(.guarding, sticky: true)
+        } else if !activeAlerts.isEmpty {
+            set(.alert, sticky: true)
+        } else if busy > 0 {
+            set(.thinking)
+        } else if afterDismiss {
+            set(.happy, after: .seconds(1.6), via: .sleeping)
+        } else {
+            set(.sleeping, after: .seconds(1.2), via: .idle)
+        }
+    }
+
     /// Sets the pet's mood. Non-sticky moods fall back to `via` after `after`.
     private func set(_ new: Mood, sticky: Bool = false, after: Duration? = nil, via next: Mood? = nil) {
         moodReset?.cancel()
-        if mood != new {
+        if mood != new || dot != hasUnseenScam {
             mood = new
-            onMoodChange?(new, hasUnseenScam)
+            dot = hasUnseenScam
+            onMoodChange?(new, dot)
         }
         guard !sticky, let after, let next else { return }
         moodReset = Task {
