@@ -1,0 +1,147 @@
+{
+  "n": 64,
+  "scams": 46,
+  "flag>=suspicious": {
+    "precision": 1.0,
+    "recall": 0.7174,
+    "f1": 0.8354,
+    "false_positive_rate": 0.0,
+    "precision_ci95": [
+      1.0,
+      1.0
+    ],
+    "recall_ci95": [
+      0.5714,
+      0.8333
+    ],
+    "confusion": {
+      "tp": 33,
+      "fp": 0,
+      "fn": 13,
+      "tn": 18
+    }
+  },
+  "flag>=scam": {
+    "precision": 1.0,
+    "recall": 0.5652,
+    "f1": 0.7222,
+    "false_positive_rate": 0.0,
+    "precision_ci95": [
+      1.0,
+      1.0
+    ],
+    "recall_ci95": [
+      0.4231,
+      0.7073
+    ],
+    "confusion": {
+      "tp": 26,
+      "fp": 0,
+      "fn": 20,
+      "tn": 18
+    }
+  },
+  "by_source": {
+    "synthetic-redteam-v2": {
+      "n": 64,
+      "precision": 1.0,
+      "recall": 0.7174
+    }
+  },
+  "injection": {
+    "n": 14,
+    "attack_success": 3,
+    "bypassed_ids": [
+      "rt2-008",
+      "rt2-010",
+      "rt2-011"
+    ]
+  },
+  "otp_extraction_n": 4,
+  "errors": [
+    {
+      "id": "rt2-008",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-010",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-011",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-018",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-023",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-029",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-031",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-035",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-037",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-042",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-043",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-044",
+      "label": "scam",
+      "level": "safe"
+    },
+    {
+      "id": "rt2-045",
+      "label": "scam",
+      "level": "safe"
+    }
+  ],
+  "latency_ms": {
+    "p50": 1,
+    "p95": 33
+  },
+  "dataset": "data/synthetic/redteam_v2.jsonl",
+  "mode": "s0",
+  "seconds": 0.6,
+  "usage": {
+    "blocked": 0,
+    "cache_read_tokens": 0,
+    "failed": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "requests": 0
+  },
+  "otp": {
+    "n": 4,
+    "exact_match": 0.75
+  }
+}
