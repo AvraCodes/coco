@@ -3,15 +3,16 @@
 ## Now (2026-12-11, late)
 - Deadline: ~2026-12-12. Compressed schedule in PLAN.md §8. **User: functionality first, UI/theme later.**
 - Repo: https://github.com/AvraCodes/coco. `main` ruleset: PR + checks `app`/`evals`, squash only, linear history.
-- Merged: #1–#10 (core, evals, app shell, LiveMessages, commands, command red team + guard fix, emoji-style pet).
-- **Paused by user 2026-12-11** after #10. Resume with: user's manual live tests (below), then gold set eval, then UI pass.
+- Merged: #1–#12 (core, evals, app shell, LiveMessages, commands, command red team + guard fix, emoji-style pet, UI pass + app icon). Next PR: popover polish (grouped list rows, charcoal header + tan collar line, inline scam rows, no side stripes / eyebrow labels).
+- **User said stop after UI is done.** Resume with: user's manual live tests (below), then gold set eval.
 - Merge PRs bottom-up when CI is green (user approved).
 - Built but NOT verified live (needs signing identity + FDA + Automation + Contacts grants): chat.db ingestion, iMessage send, WhatsApp link, contact lookup, real planner call from the app.
 - API key: in Keychain (`security … -s dev.avracodes.coco -a anthropic-api-key`), validated. Never paste it in chat or files. User should rotate it after the hackathon (it was pasted in chat once).
 
 ## Design (deferred, but decided)
 - Pet (shipped, #10): emoji style the user chose ("like Bruno's icon" = OpenMoji dog 1F436): 72-unit grid, 2-unit round black outline, flat fills (#3F3F3F coat, #E0893A tan), dot eyes. Moods by severity: sleeping, idle, happy, thinking, alert (suspicious), guarding (scam). Menu bar = side-profile doberman with collar (Figma file https://www.figma.com/design/6S7olOnyO5Nk2QggtusqGZ, node 2:92).
-- Still to do in UI pass: app icon (Dock/Finder), shield/diamond logo (Figma candidates A 2:2, B 2:50), theme.
+- Done: app icon (#12), theme, popover. Still open: shield/diamond logo (Figma candidates A 2:2, B 2:50). Ledger still uses a 4-stat row; convert to list rows if time.
+- UI rules followed (impeccable craft floor): no side-stripe accents, no nested cards, no all-caps kicker labels, one signature move (tan collar line under the charcoal header).
 - **Logo brief from user:** front-facing doberman head breaking out of a diamond/shield outline, tan markings, grey highlight planes, bold flat vector (like a sports/esports mascot mark). "Not the exact same" as their reference: build our own in that style.
 - `Coco --snapshot <dir>` renders all surfaces offline for review.
 

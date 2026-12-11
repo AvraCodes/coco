@@ -36,16 +36,21 @@ struct OTPToastView: View {
         return "\(c.prefix(3)) \(c.suffix(3))"
     }
 
-    private func copy() {
+    /// Copies a code and clears it from the clipboard 60 s later, unless something else was copied since.
+    static func copyToClipboard(_ code: String) {
         let pb = NSPasteboard.general
         pb.clearContents()
-        pb.setString(code.code, forType: .string)
+        pb.setString(code, forType: .string)
         let change = pb.changeCount
-        withAnimation(Theme.spring) { copied = true }
         Task {
             try? await Task.sleep(for: .seconds(60))
             if NSPasteboard.general.changeCount == change { NSPasteboard.general.clearContents() }
         }
+    }
+
+    private func copy() {
+        Self.copyToClipboard(code.code)
+        withAnimation(Theme.spring) { copied = true }
         Task {
             try? await Task.sleep(for: .seconds(1.2))
             onDone()
