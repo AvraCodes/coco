@@ -29,9 +29,7 @@ struct ScamCardView: View {
         }
         .padding(16)
         .glassCard()
-        .overlay(alignment: .leading) {
-            RoundedRectangle(cornerRadius: 2).fill(style.tint).frame(width: 3).padding(.vertical, 14)
-        }
+        .overlay(RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous).strokeBorder(style.tint.opacity(0.35)))
         .animation(Theme.gentle, value: showDetails)
         .accessibilityElement(children: .contain)
     }
@@ -80,14 +78,18 @@ struct ScamCardView: View {
             .textSelection(.enabled)
     }
 
-    private var highlighted: AttributedString {
+    private var highlighted: AttributedString { Self.highlight(alert, size: 13) }
+
+    /// The message text with the red-flag phrases tinted, bold and underlined (so colour isn't the only signal).
+    static func highlight(_ alert: Alert, size: CGFloat) -> AttributedString {
         var text = AttributedString(Normalizer.normalize(alert.message).text)
-        let quotes = a.redFlags.map(\.quote) + a.heuristics.flags.compactMap { _ in nil }
-        for q in quotes where !q.isEmpty {
+        text.font = .system(size: size)
+        let tint = ThreatLevelStyle.of(alert.assessment.level).tint
+        for q in alert.assessment.redFlags.map(\.quote) where !q.isEmpty {
             if let r = text.range(of: q, options: .caseInsensitive) {
-                text[r].foregroundColor = style.tint
+                text[r].foregroundColor = tint
                 text[r].underlineStyle = .single
-                text[r].font = .system(size: 13, weight: .semibold)
+                text[r].font = .system(size: size, weight: .semibold)
             }
         }
         return text
@@ -106,7 +108,7 @@ struct ScamCardView: View {
 
     private var advice: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("What to do").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
+            Text("What to do").font(.system(size: 13, weight: .semibold))
             Bullet("Don't open the link, call back, or share any code or PIN.")
             Bullet("Report it on Chakshu (sancharsaathi.gov.in).")
             Bullet("Lost money? Call 1930 now or file at cybercrime.gov.in.")

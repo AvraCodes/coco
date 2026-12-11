@@ -1,7 +1,8 @@
+import AppKit
 import CocoCore
 import SwiftUI
 
-/// The menu bar popover: Coco, alerts, the latest code, and exactly what left the Mac.
+/// The menu bar popover: Coco, what needs a look, the latest code, and exactly what left the Mac.
 struct PopoverView: View {
     @Bindable var model: AppModel
     var openLedger: () -> Void
@@ -34,267 +35,267 @@ struct PopoverView: View {
     private var home: some View {
         VStack(spacing: 0) {
             header
-            Divider().opacity(0.5)
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if !readingMessages || !model.hasAPIKey { setupCard }
-                    alertsSection
-                    if let otp = model.latestOTP, Date().timeIntervalSince(otp.date) < 600 { otpSection(otp.code) }
-                    privacySection
+                VStack(alignment: .leading, spacing: 18) {
+                    alerts
+                    if let otp = model.latestOTP, Date().timeIntervalSince(otp.date) < 600 { codeSection(otp.code) }
+                    if !readingMessages || !model.hasAPIKey { setup }
+                    recent
+                    privacy
                 }
-                .padding(Theme.pad)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 14)
             }
-            Divider().opacity(0.5)
             footer
         }
     }
 
     // MARK: Header
 
-    /// Branded band: Coco's face and one plain statement of how things are.
+    /// Coco on a charcoal band (her coat) over a tan collar line: the one branded surface in the app.
     private var header: some View {
-        HStack(spacing: 14) {
-            CocoPet(mood: model.mood).frame(width: 64, height: 64)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(headline).font(.system(size: 20, weight: .bold)).contentTransition(.opacity)
-                Text(statusLine).font(.system(size: 13)).foregroundStyle(.secondary).contentTransition(.opacity)
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                CocoPet(mood: model.mood).frame(width: 52, height: 52)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(headline).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+                        .contentTransition(.opacity)
+                    Text(statusLine).font(.system(size: 12)).foregroundStyle(.white.opacity(0.68))
+                        .contentTransition(.opacity)
+                }
+                Spacer(minLength: 8)
+                if let chip = severityChip {
+                    Text(chip.text).font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(chip.tint, in: Capsule())
+                        .transition(.scale.combined(with: .opacity))
+                } else if model.isPlayingDemo {
+                    Text("Demo").font(.system(size: 11, weight: .semibold)).foregroundStyle(Theme.tan)
+                        .padding(.horizontal, 8).padding(.vertical, 3)
+                        .background(Theme.tan.opacity(0.18), in: Capsule())
+                }
             }
-            Spacer()
-            if model.isPlayingDemo { Pill(text: "Demo", tint: Theme.tan) }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            Theme.tan.frame(height: 3)
         }
-        .padding(.horizontal, Theme.pad + 2)
-        .padding(.vertical, 14)
-        .background(headerTint.opacity(0.14))
+        .background(Theme.charcoal)
         .animation(Theme.gentle, value: model.activeAlerts.count)
     }
 
+    private var scams: Int { model.activeAlerts.count(where: { $0.assessment.level == .scam }) }
+
     private var headline: String {
-        if model.activeAlerts.contains(where: { $0.assessment.level == .scam }) { return "Scam caught" }
+        if scams > 0 { return "Scam caught" }
         if !model.activeAlerts.isEmpty { return "Take a look" }
         return model.busy > 0 ? "Checking…" : "All quiet"
     }
 
-    private var headerTint: Color {
-        if model.activeAlerts.contains(where: { $0.assessment.level == .scam }) { return Theme.danger }
-        return model.activeAlerts.isEmpty ? Theme.tan : Theme.caution
+    private var statusLine: String {
+        if model.busy > 0 { return "Checking a message on this Mac" }
+        if !model.activeAlerts.isEmpty { return "Don't open links or share codes yet" }
+        if model.scannedCount == 0 { return "Watching your messages" }
+        return "\(model.scannedCount) checked today"
     }
 
-    private var statusLine: String {
-        if model.busy > 0 { return "Checking a message…" }
+    private var severityChip: (text: String, tint: Color)? {
         let n = model.activeAlerts.count
-        if n > 0 { return n == 1 ? "1 message needs your attention" : "\(n) messages need your attention" }
-        if model.scannedCount == 0 { return "Coco is watching your messages." }
-        return "All quiet · \(model.scannedCount) checked today"
+        guard n > 0 else { return nil }
+        return scams > 0 ? (scams == 1 ? "1 scam" : "\(scams) scams", Theme.danger) : ("\(n) to check", Theme.caution)
     }
 
     // MARK: Sections
 
-    /// One card for everything still missing, most important first, so alerts stay above the fold.
-    private var setupCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Finish setting up").font(.system(size: 13, weight: .semibold))
-                .padding(.horizontal, 12).padding(.top, 10).padding(.bottom, 4)
-            if !readingMessages {
-                SetupRow(symbol: "message.fill", title: "Let Coco read new messages",
-                         detail: "Turn on Full Disk Access, then reopen Coco.", trailing: "arrow.up.forward.app")
-                {
-                    AppModel.openFullDiskAccessSettings()
-                }
-                .accessibilityHint("Opens Privacy and Security settings")
-            }
-            if !model.hasAPIKey {
-                SetupRow(symbol: "key.fill", title: "Add a Claude key for deeper checks",
-                         detail: "Optional. Without it, checks run on this Mac only.", trailing: "chevron.right")
-                {
-                    go(.settings)
-                }
-            }
-        }
-        .padding(.bottom, 4)
-        .background(Theme.tan.opacity(0.1), in: RoundedRectangle(cornerRadius: Theme.rowRadius + 2, style: .continuous))
-    }
-
-    private var alertsSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("Alerts")
+    private var alerts: some View {
+        ListSection(model.activeAlerts.isEmpty ? nil : "Needs a look") {
             if model.activeAlerts.isEmpty {
-                EmptyRow(symbol: "checkmark.shield", text: "No scams spotted. Coco will wake up if something looks wrong.")
+                ListRow(symbol: "checkmark.shield.fill", tint: Theme.ok, title: "No scams spotted",
+                        subtitle: "Coco wakes up the moment something looks wrong.")
             } else {
-                // Newest alert open as a full card; older ones collapse to rows so the list stays scannable.
+                // Newest open; the rest collapse so the list stays scannable.
                 let open = expanded ?? model.activeAlerts.first?.id
-                ForEach(model.activeAlerts) { alert in
-                    Group {
-                        if alert.id == open {
-                            ScamCardView(alert: alert, compact: true, onDismiss: { safe in
-                                withAnimation(Theme.gentle) {
-                                    expanded = nil
-                                    model.dismiss(alert, markedSafe: safe)
-                                }
-                            })
-                        } else {
-                            AlertRow(alert: alert) { withAnimation(Theme.gentle) { expanded = alert.id } }
+                ForEach(Array(model.activeAlerts.enumerated()), id: \.element.id) { i, alert in
+                    if i > 0 { RowDivider() }
+                    ScamRow(alert: alert, isOpen: alert.id == open) {
+                        withAnimation(Theme.gentle) { expanded = alert.id == open ? "" : alert.id }
+                    } dismiss: { safe in
+                        withAnimation(Theme.gentle) {
+                            expanded = nil
+                            model.dismiss(alert, markedSafe: safe)
                         }
                     }
-                    .transition(.asymmetric(insertion: .scale(scale: 0.96).combined(with: .opacity), removal: .opacity))
                 }
-            }
-            let recent = model.alerts.filter { $0.assessment.level == .safe }.prefix(4)
-            if !recent.isEmpty {
-                VStack(spacing: 0) {
-                    ForEach(Array(recent)) { RecentRow(alert: $0) }
-                }
-                .glassCard(radius: Theme.rowRadius + 2)
             }
         }
         .animation(Theme.gentle, value: model.alerts)
     }
 
-    private func otpSection(_ code: OTPCode) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("Latest code")
-            OTPToastView(code: code, onDone: {})
+    private func codeSection(_ code: OTPCode) -> some View {
+        ListSection("Latest code") {
+            ListRow(symbol: "key.fill", tint: Theme.tan, title: code.service.map { "Code for \($0)" } ?? "One-time code",
+                    subtitle: "Stays on this Mac. Never sent anywhere.")
+            {
+                CodeCopy(code: code.code)
+            }
         }
     }
 
-    private var privacySection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            SectionTitle("What left your Mac")
-            Button { go(.ledger) } label: {
-                HStack(spacing: 12) {
-                    Stat(value: model.keptLocalCount, label: "kept on Mac")
-                    Divider().frame(height: 28)
-                    Stat(value: model.sentToday.filter { $0.outcome == .sent }.count, label: "sent to Claude")
-                    Divider().frame(height: 28)
-                    Stat(value: 0, label: "codes shared", tint: Theme.ok)
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(.tertiary)
+    private var setup: some View {
+        ListSection("Finish setting up") {
+            if !readingMessages {
+                Button(action: AppModel.openFullDiskAccessSettings) {
+                    ListRow(symbol: "message.fill", tint: Theme.tan, title: "Let Coco read new messages",
+                            subtitle: "Turn on Full Disk Access, then reopen Coco.", chevron: "arrow.up.forward")
                 }
-                .padding(12)
-                .glassCard(radius: Theme.rowRadius + 2)
+                .buttonStyle(RowButtonStyle())
+                .accessibilityHint("Opens Privacy and Security settings")
             }
-            .buttonStyle(.plain)
+            if !readingMessages, !model.hasAPIKey { RowDivider() }
+            if !model.hasAPIKey {
+                Button { go(.settings) } label: {
+                    ListRow(symbol: "sparkles", tint: Theme.tan, title: "Add a Claude key",
+                            subtitle: "Optional. Deeper checks for unclear messages.", chevron: "chevron.right")
+                }
+                .buttonStyle(RowButtonStyle())
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var recent: some View {
+        let recent = Array(model.alerts.filter { $0.assessment.level == .safe }.prefix(3))
+        if !recent.isEmpty {
+            ListSection("Checked and fine") {
+                ForEach(Array(recent.enumerated()), id: \.element.id) { i, alert in
+                    if i > 0 { RowDivider() }
+                    ListRow(symbol: "checkmark", tint: Theme.ok, title: alert.message.senderName ?? alert.message.sender,
+                            subtitle: alert.assessment.explanation)
+                    {
+                        Text(alert.date.formatted(date: .omitted, time: .shortened))
+                            .font(.system(size: 11).monospacedDigit()).foregroundStyle(.tertiary)
+                    }
+                }
+            }
+        }
+    }
+
+    private var privacy: some View {
+        let sent = model.sentToday.filter { $0.outcome == .sent }.count
+        let title = sent == 0 ? "Nothing left this Mac today" : "\(sent) \(sent == 1 ? "check" : "checks") sent to Claude today"
+        return ListSection("What left your Mac") {
+            Button { go(.ledger) } label: {
+                ListRow(symbol: "lock.fill", tint: Theme.ok, title: title,
+                        subtitle: "\(model.keptLocalCount) checked only on this Mac · codes never shared", chevron: "chevron.right")
+            }
+            .buttonStyle(RowButtonStyle())
             .accessibilityHint("Shows every request Coco made")
         }
     }
 
     private var footer: some View {
-        HStack(spacing: 14) {
+        HStack(spacing: 10) {
             Button {
                 model.isPlayingDemo ? model.stopDemo() : model.playDemo()
             } label: {
                 Label(model.isPlayingDemo ? "Stop demo" : "Demo inbox", systemImage: model.isPlayingDemo ? "stop.fill" : "play.fill")
             }
+            .buttonStyle(.borderless)
             .foregroundStyle(.secondary)
             Spacer()
             Button(action: openCommand) { Label("Send a message", systemImage: "paperplane.fill") }
-                .foregroundStyle(Theme.tan)
-                .help("Send a message. Coco shows you exactly what goes out first.")
-            Button { go(.settings) } label: { Image(systemName: "gearshape") }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.small)
+                .help("Coco shows you exactly what goes out before anything is sent.")
+            Button { go(.settings) } label: { Image(systemName: "gearshape").font(.system(size: 14)) }
+                .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
                 .accessibilityLabel("Settings")
         }
-        .buttonStyle(.borderless)
-        .font(.system(size: 13))
-        .padding(.horizontal, Theme.pad)
+        .font(.system(size: 12))
+        .padding(.horizontal, 14)
         .padding(.vertical, 10)
+        .overlay(alignment: .top) { Theme.hairline.frame(height: 1) }
     }
 }
 
-struct SectionTitle: View {
-    let text: String
-    init(_ text: String) { self.text = text }
-    var body: some View {
-        Text(text).font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary).textCase(.uppercase)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-struct SetupRow: View {
-    let symbol: String
-    let title: String
-    let detail: String
-    let trailing: String
-    var action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                Image(systemName: symbol).foregroundStyle(Theme.tan).frame(width: 18)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.system(size: 13, weight: .medium))
-                    Text(detail).font(.system(size: 12)).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: trailing).font(.system(size: 12, weight: .semibold)).foregroundStyle(.tertiary)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 6)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// A collapsed alert: severity, the one-sentence reason, who and when. Click to open the full card.
-struct AlertRow: View {
+struct ScamRow: View {
     let alert: Alert
-    var open: () -> Void
+    let isOpen: Bool
+    var toggle: () -> Void
+    var dismiss: (Bool) -> Void
     @Environment(AppModel.self) private var model
+
+    private var a: ScamAssessment { alert.assessment }
+    private var style: ThreatLevelStyle { .of(a.level) }
+
     var body: some View {
-        let a = alert.assessment
-        let style = ThreatLevelStyle.of(a.level)
-        Button(action: open) {
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: style.symbol).foregroundStyle(style.tint).font(.system(size: 15)).padding(.top, 1)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(model.language == .hinglish ? (a.explanationHinglish ?? a.explanation) : a.explanation)
-                        .font(.system(size: 13, weight: .medium)).lineLimit(2).multilineTextAlignment(.leading)
-                    let who = alert.message.senderName ?? alert.message.sender
-                    Text("\(style.title) · \(who) · \(alert.date.formatted(date: .omitted, time: .shortened))")
-                        .font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(.tertiary).padding(.top, 3)
+        VStack(alignment: .leading, spacing: 0) {
+            Button(action: toggle) {
+                ListRow(symbol: style.symbol, tint: style.tint, title: explanation, subtitle: meta,
+                        chevron: isOpen ? "chevron.up" : "chevron.down")
             }
-            .padding(12)
-            .contentShape(Rectangle())
-            .glassCard(radius: Theme.rowRadius + 2)
-            .overlay(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 2).fill(style.tint).frame(width: 3).padding(.vertical, 10)
+            .buttonStyle(RowButtonStyle())
+            .accessibilityHint(isOpen ? "Hides details" : "Shows the message and actions")
+            if isOpen {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(ScamCardView.highlight(alert, size: 12))
+                        .foregroundStyle(.secondary).lineSpacing(2).lineLimit(5)
+                        .textSelection(.enabled)
+                    if a.isInjectionAttempt {
+                        Label("It also tried to give Coco orders. Nothing happened.", systemImage: "lock.shield.fill")
+                            .font(.system(size: 12, weight: .medium)).foregroundStyle(Theme.danger)
+                    }
+                    HStack(spacing: 8) {
+                        Button("Mark safe") { dismiss(true) }
+                        Button("Details") { model.onScam?(alert) }
+                        Spacer()
+                        Button("Got it") { dismiss(false) }
+                            .buttonStyle(.borderedProminent).tint(style.tint)
+                    }
+                    .controlSize(.small)
+                }
+                .padding(.leading, 52).padding(.trailing, 12).padding(.bottom, 12)
+                .transition(.opacity)
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Shows the full alert")
+    }
+
+    private var explanation: String {
+        model.language == .hinglish ? (a.explanationHinglish ?? a.explanation) : a.explanation
+    }
+
+    private var meta: String {
+        let who = alert.message.senderName ?? alert.message.sender
+        return "\(style.title) · \(who) · \(alert.date.formatted(date: .omitted, time: .shortened))"
     }
 }
+
+/// The code itself, big and spaced, with Copy (clipboard clears itself after 60 s).
+struct CodeCopy: View {
+    let code: String
+    @State private var copied = false
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(code.count == 6 ? "\(code.prefix(3)) \(code.suffix(3))" : code)
+                .font(.system(size: 17, weight: .semibold).monospacedDigit())
+                .textSelection(.enabled)
+                .accessibilityLabel(code.map(String.init).joined(separator: " "))
+            Button(copied ? "Copied" : "Copy") {
+                OTPToastView.copyToClipboard(code)
+                withAnimation(Theme.spring) { copied = true }
+            }
+            .controlSize(.small)
+        }
+    }
+}
+
+// MARK: Shared with the ledger
 
 struct EmptyRow: View {
     let symbol: String
     let text: String
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Theme.ok)
-            Text(text).font(.system(size: 13)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glassCard(radius: Theme.rowRadius + 2)
-    }
-}
-
-struct RecentRow: View {
-    let alert: Alert
-    var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "checkmark.circle.fill").foregroundStyle(Theme.ok).font(.system(size: 13))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(alert.message.senderName ?? alert.message.sender).font(.system(size: 13, weight: .medium)).lineLimit(1)
-                Text(alert.assessment.explanation).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
-            }
-            Spacer()
-            Text(alert.date.formatted(date: .omitted, time: .shortened)).font(.system(size: 11)).foregroundStyle(.tertiary)
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
+        ListSection(nil) { ListRow(symbol: symbol, tint: Theme.ok, title: text) }
     }
 }
 

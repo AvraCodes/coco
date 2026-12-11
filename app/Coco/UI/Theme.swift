@@ -11,6 +11,8 @@ enum Theme {
     static let caution = Color(nsColor: .systemOrange)
     static let ok = Color(nsColor: .systemGreen)
     /// Warm paper ground under everything; cards sit on it in white (light) or lifted charcoal (dark).
+    /// Coco's coat: the header band, same in light and dark.
+    static let charcoal = Color(red: 0.149, green: 0.133, blue: 0.122)
     static let ground = dynamic(light: NSColor(srgbRed: 0.969, green: 0.953, blue: 0.933, alpha: 1),
                                 dark: NSColor(srgbRed: 0.118, green: 0.110, blue: 0.102, alpha: 1))
     static let card = dynamic(light: .white, dark: NSColor(srgbRed: 0.173, green: 0.161, blue: 0.149, alpha: 1))
