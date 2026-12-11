@@ -116,7 +116,7 @@ xcodebuild -project app/Coco.xcodeproj -scheme Coco build
 scripts/install-local.sh
 ```
 
-`scripts/install-local.sh` may land on `main` after this README; until then use the two commands above.
+`scripts/install-local.sh` builds Release, installs to `/Applications` and relaunches, so an old Debug build never opens instead.
 
 Then:
 1. **Claude API key.** Click the menu bar icon → Settings… → paste the key. It is stored in the Keychain (service `dev.avracodes.coco`), never in a file. Without a key Coco still runs the on-device checks.
