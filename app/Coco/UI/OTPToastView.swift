@@ -34,16 +34,30 @@ struct OTPToastView: View {
         return "\(c.prefix(3)) \(c.suffix(3))"
     }
 
+    /// changeCount of the pasteboard right after Coco put a code on it.
+    private static var ownChange: Int?
+
     /// Copies a code and clears it from the clipboard 60 s later, unless something else was copied since.
+    /// Marked concealed + transient and kept off Universal Clipboard, so clipboard managers skip it.
     static func copyToClipboard(_ code: String) {
         let pb = NSPasteboard.general
-        pb.clearContents()
+        pb.prepareForNewContents(with: .currentHostOnly)
         pb.setString(code, forType: .string)
+        pb.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+        pb.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.TransientType"))
         let change = pb.changeCount
+        ownChange = change
         Task {
             try? await Task.sleep(for: .seconds(60))
-            if NSPasteboard.general.changeCount == change { NSPasteboard.general.clearContents() }
+            if ownChange == change { clearIfOurs() }
         }
+    }
+
+    /// Clears the clipboard only if it still holds the code Coco put there.
+    static func clearIfOurs() {
+        guard let ownChange, NSPasteboard.general.changeCount == ownChange else { return }
+        NSPasteboard.general.clearContents()
+        Self.ownChange = nil
     }
 
     private func copy() {

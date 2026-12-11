@@ -5,12 +5,12 @@ import SwiftUI
 /// The menu bar popover: Coco, what needs a look, the latest code, and exactly what left the Mac.
 struct PopoverView: View {
     @Bindable var model: AppModel
-    var openLedger: () -> Void
     var openCommand: () -> Void = {}
-    @State private var page: Page = .home
+    /// The controller builds a fresh view on every open, so the page always starts here.
+    @State var page: Page = .home
     @State private var readingMessages = true
 
-    enum Page { case home, ledger, settings, alert(Alert) }
+    enum Page { case home, ledger, settings, alert(id: Alert.ID) }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -18,7 +18,13 @@ struct PopoverView: View {
             case .home: home.transition(.move(edge: .leading).combined(with: .opacity))
             case .ledger: LedgerView(back: { go(.home) }).transition(.move(edge: .trailing).combined(with: .opacity))
             case .settings: SettingsView(back: { go(.home) }).transition(.move(edge: .trailing).combined(with: .opacity))
-            case let .alert(alert): alertPage(alert).transition(.move(edge: .trailing).combined(with: .opacity))
+            case let .alert(id):
+                // Looked up live: a dismissed or replaced alert falls back to home.
+                if let alert = model.activeAlerts.first(where: { $0.id == id }) {
+                    alertPage(alert).transition(.move(edge: .trailing).combined(with: .opacity))
+                } else {
+                    home
+                }
             }
         }
         .frame(width: 320)
@@ -34,8 +40,8 @@ struct PopoverView: View {
             PageHeader(title: alert.message.senderName ?? alert.message.sender, back: { go(.home) })
             MenuDivider()
             ScrollView {
-                ScamCardView(alert: alert, floating: false) { safe in
-                    model.dismiss(alert, markedSafe: safe)
+                ScamCardView(alert: alert, floating: false) {
+                    model.dismiss(alert)
                     go(.home)
                 }
             }
@@ -51,9 +57,16 @@ struct PopoverView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     alerts
-                    if let otp = model.latestOTP, Date().timeIntervalSince(otp.date) < 600 {
-                        MenuDivider()
-                        codeSection(otp.code)
+                    if let otp = model.latestOTP {
+                        // Re-checked each minute so the code row expires while the popover stays open.
+                        TimelineView(.everyMinute) { ctx in
+                            VStack(spacing: 0) {
+                                if ctx.date.timeIntervalSince(otp.date) < 600 {
+                                    MenuDivider()
+                                    codeSection(otp.code)
+                                }
+                            }
+                        }
                     }
                     if !readingMessages || !model.hasAPIKey {
                         MenuDivider()
@@ -102,7 +115,7 @@ struct PopoverView: View {
             if model.activeAlerts.isEmpty {
                 MenuRow(symbol: "checkmark.shield", tint: Theme.ok, title: "No scams spotted")
             } else {
-                ForEach(model.activeAlerts) { alert in ScamRow(alert: alert) { go(.alert(alert)) } }
+                ForEach(model.activeAlerts) { alert in ScamRow(alert: alert) { go(.alert(id: alert.id)) } }
             }
         }
         .animation(Theme.gentle, value: model.alerts)
@@ -165,6 +178,7 @@ struct ScamRow: View {
                     title: alert.message.senderName ?? alert.message.sender, subtitle: explanation, chevron: true)
         }
         .buttonStyle(MenuButtonStyle())
+        .accessibilityLabel("\(ThreatLevelStyle.of(a.level).title): \(alert.message.senderName ?? alert.message.sender). \(explanation)")
         .accessibilityHint("Shows the message, why it looks like a scam, and what to do")
     }
 

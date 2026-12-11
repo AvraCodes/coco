@@ -66,14 +66,18 @@ final class CommandModel {
     /// Only the confirm sheet calls this.
     func send() async {
         guard case let .confirm(_, message, token) = step else { return }
+        let id = request
         step = .working
         let sender: any Sender = message.channel == .imessage ? MessagesSender() : WhatsAppSender()
         do {
             try await sender.send(message, token: token)
+            guard request == id else { return }
             step = .done(message.channel == .imessage ? "Sent with Messages." : "Opened in WhatsApp. Press Send there.")
         } catch let SendError.failed(reason) {
+            guard request == id else { return }
             step = .failed(reason)
         } catch {
+            guard request == id else { return }
             step = .failed("Not sent: the message changed after you confirmed it.")
         }
     }
