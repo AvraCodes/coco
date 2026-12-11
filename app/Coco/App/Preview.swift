@@ -81,7 +81,7 @@
             let view = NSView()
             view.wantsLayer = true
             view.layer?.contentsGravity = .resizeAspectFill
-            view.layer?.contents = (picture ?? NSWorkspace.shared.desktopImageURL(for: screen)).flatMap { NSImage(contentsOf: $0) }
+            view.layer?.contents = (picture ?? NSWorkspace.shared.desktopImageURL(for: screen)).flatMap { NSImage(contentsOfFile: $0.path) }
             window.contentView = view
             window.orderFrontRegardless()
             retained.append(window)
