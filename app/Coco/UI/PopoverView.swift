@@ -153,7 +153,7 @@ struct PopoverView: View {
     private var actions: some View {
         let sent = model.sentToday.filter { $0.outcome == .sent }.count
         return MenuSection {
-            Button(action: openCommand) { MenuRow(title: "Send a Message…") }
+            Button(action: openCommand) { MenuRow(title: "Send a Message…", detail: "⌥⇧Space") }
                 .help("Coco shows you exactly what goes out before anything is sent.")
             Button { go(.ledger) } label: {
                 MenuRow(title: "What Left Your Mac", detail: sent == 0 ? "Nothing today" : "\(sent) today", chevron: true)

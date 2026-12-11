@@ -14,6 +14,7 @@ struct CocoApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var model: AppModel?
     private var statusItem: StatusItemController?
+    private var hotKey: HotKey?
 
     func applicationDidFinishLaunching(_: Notification) {
         let args = ProcessInfo.processInfo.arguments
@@ -33,6 +34,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let model = AppModel()
         self.model = model
         statusItem = StatusItemController(model: model)
+        hotKey = HotKey { [weak self] in self?.statusItem?.showCommandBar() }
         model.startLiveMessages()
         if ProcessInfo.processInfo.arguments.contains("--demo") { model.playDemo() }
     }
