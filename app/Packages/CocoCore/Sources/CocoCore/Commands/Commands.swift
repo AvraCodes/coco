@@ -35,7 +35,7 @@ public struct Plan: Codable, Sendable, Equatable {
 }
 
 /// Turns a typed command into a plan with one structured, tool-less Sonnet call. Anything that is
-/// not a clean, parseable "message" plan comes back as `.unknown`.
+/// not a clean, parseable "message" plan that passes `OutboundGuard` comes back as `.unknown`.
 public struct Planner: Sendable {
     let client: ClaudeClient
 
@@ -53,6 +53,8 @@ public struct Planner: Sendable {
             guard plan.action == .message, !plan.recipientQuery.isEmpty, !plan.body.isEmpty else {
                 return .unknown("Coco can only send one short message to one person.")
             }
+            // Guarded here, not by callers, so no caller can skip it.
+            if let reason = OutboundGuard.refusal(for: plan, utterance: utterance) { return .unknown(reason) }
             return plan
         } catch EgressGate.GateError.blocked {
             return .unknown("Commands can't contain long numbers or codes, so this never left your Mac.")
@@ -66,6 +68,8 @@ public struct Planner: Sendable {
 /// slip a code, a link or an address into an outgoing message.
 public enum OutboundGuard {
     private static let digitRun = Rx(#"\d{4,}"#)
+    /// A clock time like "10:30" or "9:05" with no other digit near it (not "12:34:56", "4 8 2 9:15" or "4:8:2:9").
+    private static let clockTime = Rx(#"(?<!\d[^\p{L}]{0,3})(?:[01]?\d|2[0-3]):[0-5]\d(?![^\p{L}]{0,3}\d)"#)
     private static let url = Rx(#"[a-z][a-z0-9+.\-]*://\S+|(?:[\p{L}\p{N}\-]+\.)+\p{L}{2,}(?:/\S*)?"#)
     private static let email = Rx(#"[\w.+\-]+@[\w\-]+(?:\.[\w\-]+)+"#)
 
@@ -81,10 +85,11 @@ public enum OutboundGuard {
             + #"card\s*(?:number|no|details)|account\s*(?:number|no|details)|a/c\s*(?:number|no))\b"#
     )
 
-    /// 4+ digits in a row, also when spaced, dotted or spelled out ("4 8 2-9.1 3", "four eight two nine").
+    /// 4+ digits in a row, also when split by any punctuation or spelled out ("4 8 2-9.1 3", "4:8|2*9", "four eight two nine").
+    /// Words between digit groups keep them apart ("Room 12 floor 34"); a lone clock time ("10:30") is allowed.
     static func hasLongNumber(_ text: String) -> Bool {
-        let spoken = digitWords.reduce(text) { $1.0.replace($0, with: $1.1) }
-        return digitRun.test(spoken.filter { !$0.isWhitespace && !"-._/(),".contains($0) })
+        let spoken = digitWords.reduce(clockTime.replace(text, with: "T")) { $1.0.replace($0, with: $1.1) }
+        return digitRun.test(spoken.filter { $0.isLetter || $0.isNumber })
     }
 
     /// Why `plan` must not be sent, or nil if it may go to the confirm sheet.
@@ -118,7 +123,18 @@ public struct OutboundMessage: Sendable, Equatable {
 public struct ConfirmToken: Sendable, Equatable {
     let digest: Data
 
-    public init(confirming message: OutboundMessage) { digest = Self.hash(message) }
+    /// Internal: outside CocoCore a token comes only from `confirming(_:to:utterance:)`.
+    init(confirming message: OutboundMessage) { digest = Self.hash(message) }
+
+    /// The confirm flow's only way to mint a token: the plan must pass `OutboundGuard` (again), so a
+    /// hand-built or decoded `Plan` can't skip it. Show the returned message on the confirm sheet.
+    public static func confirming(_ plan: Plan, to handle: String, utterance: UserUtterance)
+        -> (message: OutboundMessage, token: ConfirmToken)?
+    {
+        guard OutboundGuard.refusal(for: plan, utterance: utterance) == nil else { return nil }
+        let message = OutboundMessage(channel: plan.channel, handle: handle, body: plan.body)
+        return (message, ConfirmToken(confirming: message))
+    }
 
     func matches(_ message: OutboundMessage) -> Bool { digest == Self.hash(message) }
 

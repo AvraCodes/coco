@@ -10,6 +10,9 @@ private struct Fixture {
 
     init() {
         sqlite3_open(path, &db)
+        // WAL like the real chat.db: the reader's scans can't make the fixture's writes fail with SQLITE_BUSY.
+        sqlite3_busy_timeout(db, 2000)
+        exec("PRAGMA journal_mode=WAL")
         exec("""
         CREATE TABLE handle (ROWID INTEGER PRIMARY KEY, id TEXT);
         CREATE TABLE message (ROWID INTEGER PRIMARY KEY, text TEXT, attributedBody BLOB, service TEXT,
@@ -37,7 +40,7 @@ private struct Fixture {
 
     func close() {
         sqlite3_close(db)
-        try? FileManager.default.removeItem(atPath: path)
+        for suffix in ["", "-wal", "-shm"] { try? FileManager.default.removeItem(atPath: path + suffix) }
     }
 }
 
@@ -77,10 +80,43 @@ struct LiveMessagesTests {
         let keyed = try NSKeyedArchiver.archivedData(withRootObject: NSAttributedString(string: "keyed"), requiringSecureCoding: true)
         f.insert(text: nil, body: typed)
         f.insert(text: nil, body: keyed)
-        f.insert(text: nil) // no body at all: skipped
+        f.insert(text: "", body: typed) // empty text still falls back to attributedBody
+        f.insert(text: nil) // no body yet: held back, not skipped
         let batch = try LiveMessages.rows(dbPath: f.path, after: 0)
-        #expect(batch.messages.map(\.body) == ["Your parcel is held, pay ₹25", "keyed"])
+        #expect(batch.messages.map(\.body) == ["Your parcel is held, pay ₹25", "keyed", "Your parcel is held, pay ₹25"])
         #expect(batch.cursor == 3)
+    }
+
+    @Test func rowsWhoseTextLandsLateAreNotLost() throws {
+        let f = Fixture()
+        defer { f.close() }
+        f.insert(text: "")
+        f.insert(text: "next one")
+        var batch = try LiveMessages.rows(dbPath: f.path, after: 0)
+        #expect(batch.messages.map(\.body) == ["next one"])
+        #expect(batch.cursor == 0)
+        f.exec("UPDATE message SET text = 'late text' WHERE ROWID = 1")
+        batch = try LiveMessages.rows(dbPath: f.path, after: batch.cursor)
+        #expect(batch.messages.map(\.body) == ["late text", "next one"])
+        #expect(batch.cursor == 2)
+        // A row that never gets text stops holding the cursor once enough newer rows arrive.
+        f.insert(text: nil)
+        for _ in 0 ..< 6 { f.insert(text: "x") }
+        #expect(try LiveMessages.rows(dbPath: f.path, after: 2).cursor == 9 - LiveMessages.holdBack)
+    }
+
+    @Test func streamYieldsLateTextOnceAndNoDuplicates() async throws {
+        let f = Fixture()
+        defer { f.close() }
+        let stream = try LiveMessages(path: f.path).messages()
+        f.insert(text: nil)
+        f.insert(text: "first")
+        var iterator = stream.makeAsyncIterator()
+        #expect(await iterator.next()?.body == "first")
+        f.exec("UPDATE message SET text = 'late' WHERE ROWID = 1")
+        #expect(await iterator.next()?.body == "late")
+        f.insert(text: "third")
+        #expect(await iterator.next()?.body == "third")
     }
 
     @Test func typedstreamParserHandlesLongTextAndGarbage() {
@@ -89,6 +125,21 @@ struct LiveMessagesTests {
         #expect(LiveMessages.typedstreamString(typed) == long)
         #expect(LiveMessages.typedstreamString(Data("NSString+".utf8)) == nil)
         #expect(LiveMessages.typedstreamString(Data([0x00, 0xFF, 0x2B])) == nil)
+    }
+
+    @Test func typedstreamParserSurvivesMalformedBlobs() {
+        let head = Array("NSString".utf8) + [0x01, 0x94, 0x84, 0x01, 0x2B]
+        for tail: [UInt8] in [
+            [], // truncated right after '+'
+            [0x81, 0x05], // 2-byte length with only 1 byte left
+            [0x82, 0xFF, 0xFF, 0xFF, 0x7F, 0x41], // huge 4-byte length
+            [0x82, 0xFF, 0xFF, 0xFF, 0xFF], // max 4-byte length, no data
+            [0x03, 0xFF, 0xFE, 0xC0], // invalid UTF-8
+            [0x00], // zero length
+        ] {
+            #expect(LiveMessages.typedstreamString(Data(head + tail)) == nil)
+        }
+        #expect(LiveMessages.typedstreamString(Data(head + [0x02, 0x68, 0x69])) == "hi")
     }
 
     @Test func convertsAppleEpochNanosAndSeconds() {
