@@ -87,14 +87,12 @@
             retained.append(window)
         }
 
-        /// Made key, as the command bar always is and the card and toast are under the pointer. Only one window can be
-        /// key, so preview one panel per run to see its key state.
+        /// Not made key: cards and toasts never take the keyboard, and their controls are drawn active regardless.
         private static func panel(_ view: some View, width: CGFloat) -> Surface {
             let panel = FloatingPanel(rootView: view, width: width)
             retained.append(panel)
             return Surface(size: panel.frame.size, place: {
                 panel.present(topLeft: $0)
-                panel.makeKey()
             }, window: { panel })
         }
 

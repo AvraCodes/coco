@@ -185,15 +185,11 @@ final class FloatingPanel: NSPanel {
         host.sizingOptions = [.intrinsicContentSize]
         contentView = host
         setContentSize(host.fittingSize)
-        host.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-                                            owner: self))
     }
 
+    /// Never made key on hover or appear: a card must not take the keyboard from someone typing in another app.
+    /// Clicking it makes it key (Return/⌘C then work); until then macOS draws the prominent button neutral, like a banner.
     override var canBecomeKey: Bool { true }
-
-    /// Key on hover, never on appear: a card must not take the keyboard from someone typing, but once the pointer is
-    /// on it, Return / ⌘C work and the primary glass button shows its accent (macOS greys it in non-key windows).
-    override func mouseEntered(with _: NSEvent) { makeKey() }
 
     var isMouseInside: Bool { frame.contains(NSEvent.mouseLocation) }
 
