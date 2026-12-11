@@ -33,7 +33,7 @@ enum Snapshot {
                        to: dir.appending(path: "otp-\(suffix).png"))
             }
             render(
-                SettingsView(back: {}).environment(model).frame(width: 320, height: 560).background(popoverGround(dark)),
+                SettingsView(back: {}).environment(model).background(popoverGround(dark)),
                 width: 320,
                 dark: dark,
                 to: dir.appending(path: "settings-\(suffix).png")
@@ -41,9 +41,11 @@ enum Snapshot {
             render(CommandBarView(command: CommandModel(app: model), close: {}), width: 440, dark: dark,
                    to: dir.appending(path: "command-\(suffix).png"))
             let sample = OutboundMessage(channel: .imessage, handle: "+91 98765 43210", body: "I'll be late, home by 9 pm.")
-            render(ConfirmSheet(name: "Mom", message: sample, back: {}, cancel: {}, send: {}).padding(16)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous)),
-                width: 440, dark: dark, to: dir.appending(path: "confirm-\(suffix).png"))
+            render(commandPanel(ConfirmSheet(name: "Mom", message: sample, back: {}, cancel: {}, send: {})),
+                   width: 440, dark: dark, to: dir.appending(path: "confirm-\(suffix).png"))
+            let choices = [ContactChoice(name: "Mom", handle: "+91 98765 43210"), ContactChoice(name: "Mom", handle: "mom@icloud.com")]
+            render(commandPanel(ContactPicker(choices: choices, pick: { _ in }, back: {}, cancel: {})),
+                   width: 440, dark: dark, to: dir.appending(path: "command-pick-\(suffix).png"))
             render(
                 LedgerView(back: {}).environment(model).frame(width: 320, height: 360).background(popoverGround(dark)),
                 width: 320,
@@ -81,6 +83,12 @@ enum Snapshot {
         }
         .padding(20)
         .background(.background)
+    }
+
+    /// A command-bar step in the panel chrome `CommandBarView` gives it.
+    private static func commandPanel(_ step: some View) -> some View {
+        step.font(.system(size: 13)).padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
     }
 
     /// Stand-in for NSPopover's material, which an offscreen render doesn't draw.

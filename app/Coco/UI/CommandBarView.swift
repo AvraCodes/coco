@@ -24,7 +24,8 @@ struct CommandBarView: View {
                 CommandResult(text: text, failed: true, back: command.reset, done: close)
             }
         }
-        .padding(16)
+        .font(.system(size: 13))
+        .padding(.vertical, 10)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Theme.cardRadius, style: .continuous))
         .animation(Theme.spring, value: command.step)
         .onExitCommand(perform: close)
@@ -39,14 +40,14 @@ struct CommandInput: View {
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 10) {
                 CocoPet(mood: working ? .thinking : .idle, animated: false)
-                    .frame(width: 24, height: 24)
+                    .frame(width: 22, height: 22)
                     .accessibilityLabel(working ? Mood.thinking.accessibilityLabel : "Coco")
-                TextField("Tell mom I'll be late", text: $text)
+                TextField("Tell Mom I'll be late", text: $text)
                     .textFieldStyle(.plain)
-                    .font(.title2)
+                    .font(.system(size: 20))
                     .focused($focused)
                     .onSubmit { if !working { submit() } }
                     .onAppear { focused = true }
@@ -56,40 +57,22 @@ struct CommandInput: View {
                     ProgressView().controlSize(.small).accessibilityLabel("Planning")
                 }
             }
-            Text("Coco shows you exactly what will be sent before anything goes.")
-                .font(.caption).foregroundStyle(.secondary)
+            Text("You'll see exactly what will be sent first.")
+                .font(.system(size: 11)).foregroundStyle(.secondary)
+                .padding(.leading, 32)
         }
+        .padding(.horizontal, 14)
     }
 }
 
-/// Initials circle, name, exact handle: the same row in the picker and on the confirm sheet.
-struct RecipientRow: View {
-    let name: String
-    let handle: String
-
+/// Dialog title, the same weight as a popover page header.
+private struct StepTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
     var body: some View {
-        HStack(spacing: 10) {
-            Circle().fill(.quaternary)
-                .frame(width: 32, height: 32)
-                .overlay {
-                    if initials.isEmpty {
-                        Image(systemName: "person.fill").foregroundStyle(.secondary)
-                    } else {
-                        Text(initials).font(.callout.weight(.semibold)).foregroundStyle(.secondary)
-                    }
-                }
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(name).font(.headline).lineLimit(1)
-                Text(handle).font(.callout.monospaced()).foregroundStyle(.secondary).textSelection(.enabled)
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var initials: String {
-        String(name.split(separator: " ").prefix(2).compactMap { $0.first(where: \.isLetter) }).uppercased()
+        Text(text).font(.system(size: 13, weight: .semibold))
+            .padding(.horizontal, 14).padding(.bottom, 2)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -100,28 +83,29 @@ struct ContactPicker: View {
     var cancel: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Which one?").font(.headline)
+        VStack(alignment: .leading, spacing: 0) {
+            StepTitle("Which Contact?")
+            MenuDivider()
             ScrollView {
-                VStack(spacing: 2) {
+                MenuSection {
                     ForEach(choices) { choice in
                         Button { pick(choice) } label: {
-                            RecipientRow(name: choice.name, handle: choice.handle)
-                                .padding(.horizontal, 8).padding(.vertical, 6)
-                                .contentShape(Rectangle())
+                            MenuRow(symbol: "person.crop.circle", title: choice.name, subtitle: choice.handle)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(MenuButtonStyle())
                         .accessibilityHint("Choose this contact")
                     }
                 }
             }
             .frame(maxHeight: 240)
             .fixedSize(horizontal: false, vertical: true)
+            MenuDivider()
             HStack {
                 Button("Back", action: back)
                 Spacer()
                 Button("Cancel", action: cancel).keyboardShortcut(.cancelAction)
             }
+            .padding(.horizontal, 14).padding(.top, 2)
         }
     }
 }
@@ -133,15 +117,17 @@ struct CommandResult: View {
     var done: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: failed ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
+        HStack(spacing: 9) {
+            Image(systemName: failed ? "exclamationmark.triangle" : "checkmark.circle")
                 .foregroundStyle(failed ? Theme.caution : Theme.ok)
+                .frame(width: 18)
                 .accessibilityHidden(true)
             Text(text).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             if let back { Button("Back", action: back) }
             Button("Done", action: done).keyboardShortcut(.defaultAction)
         }
+        .padding(.horizontal, 14)
         .accessibilityElement(children: .contain)
     }
 }
@@ -156,34 +142,37 @@ struct ConfirmSheet: View {
     @State private var armed = false
 
     private var imessage: Bool { message.channel == .imessage }
-    private static let whatsappGreen = Color(red: 0.145, green: 0.827, blue: 0.4) // #25D366
-    private static let whatsappTeal = Color(red: 0.071, green: 0.549, blue: 0.494) // #128C7E, white text stays readable
-    private var bubble: Color { imessage ? Color(nsColor: .systemBlue) : Self.whatsappGreen }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Image(systemName: imessage ? "message.fill" : "phone.bubble.fill")
-                    .foregroundStyle(bubble)
-                    .accessibilityHidden(true)
-                Text(imessage ? "Send with iMessage?" : "Open in WhatsApp?").font(.headline)
-            }
-            RecipientRow(name: name, handle: message.handle)
-                .accessibilityLabel("To \(name), \(message.handle)")
-            ScrollView {
-                HStack {
-                    Spacer(minLength: 64)
-                    Text(message.body)
-                        .foregroundStyle(imessage ? Color.white : Color.black.opacity(0.85))
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(bubble, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                        .accessibilityLabel("Message: \(message.body)")
+        VStack(alignment: .leading, spacing: 0) {
+            StepTitle(imessage ? "Send with iMessage?" : "Open in WhatsApp?")
+            MenuDivider()
+            // Mail-style header fields: who, then exactly what.
+            Grid(alignment: .topLeading, horizontalSpacing: 10, verticalSpacing: 8) {
+                GridRow {
+                    Text("To").foregroundStyle(.secondary).gridColumnAlignment(.trailing)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(name).fontWeight(.semibold).lineLimit(1)
+                        Text(message.handle).monospacedDigit().foregroundStyle(.secondary).textSelection(.enabled)
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityLabel("To \(name), \(message.handle)")
+                }
+                GridRow {
+                    Text("Message").foregroundStyle(.secondary)
+                    ScrollView {
+                        Text(message.body)
+                            .textSelection(.enabled)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityLabel("Message: \(message.body)")
+                    }
+                    .frame(maxHeight: 160)
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .frame(maxHeight: 160)
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14).padding(.vertical, 4)
+            MenuDivider()
             HStack {
                 Button("Back", action: back)
                 Spacer()
@@ -196,11 +185,11 @@ struct ConfirmSheet: View {
                     Text(armed ? (imessage ? "Send ⌘↩" : "Open WhatsApp ⌘↩") : "Arming…").frame(minWidth: 96)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(imessage ? Color(nsColor: .systemBlue) : Self.whatsappTeal)
                 .keyboardShortcut(.return, modifiers: .command)
                 .disabled(!armed)
                 .accessibilityHint("Press Command-Return to send")
             }
+            .padding(.horizontal, 14).padding(.top, 2)
         }
         .task {
             try? await Task.sleep(for: .seconds(1))
