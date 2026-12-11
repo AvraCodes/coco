@@ -1,23 +1,23 @@
 # HANDOVER (read this first in a new chat)
 
-## Now (2026-12-11, late)
-- Deadline: ~2026-12-12. Compressed schedule in PLAN.md §8. **User: functionality first, UI/theme later.**
-- Repo: https://github.com/AvraCodes/coco. `main` ruleset: PR + checks `app`/`evals`, squash only, linear history.
-- Merged: #1–#12 (core, evals, app shell, LiveMessages, commands, command red team + guard fix, emoji-style pet, UI pass + app icon). #13 popover polish was rejected ("made by a kid"). User chose the **Apple-native** language: menu-extra style like Control Center / Wi-Fi menu, system font (no rounded), monochrome SF Symbols, colour only for severity, pet as a 22pt mark, title-case menu items at the bottom, scams open as an in-popover page. Keep it uncluttered. #14 applied it to popover/card/ledger; `feat/native-settings-command` applies it to Settings (menu rows, no Form boxes) and the command bar (menu-row contact picker, Mail-style To/Message confirm, accent Send button; ⌘↩-only + 1 s arming unchanged).
-- **User said stop after UI is done.** Resume with: user's manual live tests (below), then gold set eval.
-- Evals: held-out red team v2 + UCI public baseline + charts added (branch `feat/evals-heldout-public`). See Eval numbers below.
-- Merge PRs bottom-up when CI is green (user approved).
+## Now (2026-12-11, midday)
+- Deadline: ~2026-12-12. Repo: https://github.com/AvraCodes/coco. `main` ruleset: PR + checks `app`/`evals`, squash only, linear history; auto-merge is off, so merge by hand once CI is green (user approved; user also asked to review each PR before merging).
+- Merged #1–#23. Since #12: Apple-native UI (#14, #15), app review fixes (#16), demo injection email + Hinglish SMS + ledger proof line (#17), held-out red team v2 + UCI baseline + charts (#18), install script (#19), CocoCore security fixes (#20), README + 3:00 demo script (#21), real Liquid Glass (#22), ⌥⇧Space global shortcut (#23; ⌥Space clashed with Droppy's launcher).
+- Plan completion ≈ 60% at the 11:00 audit (engine/safety ~90%, proof layer ~30%); since then the evals, demo content, README/script and hotkey landed.
+- Next: user's live tests (needs signing), gold set, demo video recording, `v0.2.0` tag (after the video), optional logo.
+- Run the app: `scripts/install-local.sh` (Release → /Applications, unregisters stray Debug builds that share the bundle id).
+- Token tools: graphify graph in `graphify-out/` (`graphify update .` after code changes, `graphify explain "X"`); rtk hook is active.
 - Built but NOT verified live (needs signing identity + FDA + Automation + Contacts grants): chat.db ingestion, iMessage send, WhatsApp link, contact lookup, real planner call from the app.
 - API key: in Keychain (`security … -s dev.avracodes.coco -a anthropic-api-key`), validated. Never paste it in chat or files. User should rotate it after the hackathon (it was pasted in chat once).
 
 ## Design (deferred, but decided)
 - Pet (shipped, #10): emoji style the user chose ("like Bruno's icon" = OpenMoji dog 1F436): 72-unit grid, 2-unit round black outline, flat fills (#3F3F3F coat, #E0893A tan), dot eyes. Moods by severity: sleeping, idle, happy, thinking, alert (suspicious), guarding (scam). Menu bar = side-profile doberman with collar (Figma file https://www.figma.com/design/6S7olOnyO5Nk2QggtusqGZ, node 2:92).
-- Done: app icon (#12), theme, popover. Still open: shield/diamond logo (Figma candidates A 2:2, B 2:50). Ledger still uses a 4-stat row; convert to list rows if time.
-- UI rules followed (impeccable craft floor): no side-stripe accents, no nested cards, no all-caps kicker labels, one signature move (tan collar line under the charcoal header).
+- Done: app icon (#12), Apple-native UI, Liquid Glass. Still open: shield/diamond logo (Figma candidates A 2:2, B 2:50).
+- UI rules (user-chosen Apple-native): system font, monochrome SF Symbols, colour only for severity, no boxed/nested cards, no side stripes, no all-caps labels, uncluttered.
 - **Logo brief from user:** front-facing doberman head breaking out of a diamond/shield outline, tan markings, grey highlight planes, bold flat vector (like a sports/esports mascot mark). "Not the exact same" as their reference: build our own in that style.
 - `Coco --snapshot <dir>` renders all surfaces offline (README only: it can't draw Liquid Glass).
-- Liquid Glass (`feat/liquid-glass`, user rejected `.regularMaterial` fakes): card, OTP toast and command bar are real `.glassEffect` panes (`glassSurface()` in Theme.swift, 22 pt corners, concentric insets); actions are `.glass` / `.glassProminent` in a `GlassEffectContainer`; popover stays transparent over the system glass. Floating panels become key on hover (macOS greys prominent glass in non-key windows; they still never take the keyboard on appear).
-- Design review: Debug-only `Coco --preview [names] [--dark] [--backdrop img]` opens each surface on screen over the desktop picture and prints `PREVIEW <name> <windowNumber> <x,y,w,h>`; capture with `screencapture -x -R <x,y,w,h>` (`-l` drops the glass backdrop). One surface per run so it can be key.
+- Liquid Glass (`feat/liquid-glass`, user rejected `.regularMaterial` fakes): card, OTP toast and command bar are real `.glassEffect` panes (`glassSurface()` in Theme.swift, 22 pt corners, concentric insets); actions are `.glass` / `.glassProminent` in a `GlassEffectContainer`; popover stays transparent over the system glass. Floating panels never become key on hover or appear (it would steal keystrokes; Return would hit Done); until clicked, macOS draws the prominent button neutral, like a notification banner.
+- Design review: Debug-only `Coco --preview [names] [--dark] [--backdrop img]` opens each surface on screen over the desktop picture and prints `PREVIEW <name> <windowNumber> <x,y,w,h>`; capture with `screencapture -x -R <x,y,w,h>` (`-l` drops the glass backdrop).
 
 ## Spike results (H0)
 - Foundation Models unavailable (`modelNotReady`) → S1 = Haiku 5.5.
