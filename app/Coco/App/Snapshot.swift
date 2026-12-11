@@ -24,7 +24,7 @@ enum Snapshot {
                 render(ScamCardView(alert: scam, onDismiss: {}, onOpen: {}).environment(model).padding(12), width: 384,
                        dark: dark, to: dir.appending(path: "card-kyc-\(suffix).png"))
             }
-            if let inj = model.alerts.first(where: { $0.message.id == "demo-4" }) {
+            if let inj = model.alerts.first(where: { $0.message.id == "demo-6" }) {
                 render(ScamCardView(alert: inj, onDismiss: {}, onOpen: {}).environment(model).padding(12), width: 384,
                        dark: dark, to: dir.appending(path: "card-injection-\(suffix).png"))
             }
