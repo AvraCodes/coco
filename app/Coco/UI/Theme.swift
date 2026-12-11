@@ -10,19 +10,7 @@ enum Theme {
     static let danger = Color(nsColor: .systemRed)
     static let caution = Color(nsColor: .systemOrange)
     static let ok = Color(nsColor: .systemGreen)
-    /// Warm paper ground under everything; cards sit on it in white (light) or lifted charcoal (dark).
-    /// Coco's coat: the header band, same in light and dark.
-    static let charcoal = Color(red: 0.149, green: 0.133, blue: 0.122)
-    static let ground = dynamic(light: NSColor(srgbRed: 0.969, green: 0.953, blue: 0.933, alpha: 1),
-                                dark: NSColor(srgbRed: 0.118, green: 0.110, blue: 0.102, alpha: 1))
-    static let card = dynamic(light: .white, dark: NSColor(srgbRed: 0.173, green: 0.161, blue: 0.149, alpha: 1))
-    static let hairline = dynamic(light: NSColor(white: 0, alpha: 0.07), dark: NSColor(white: 1, alpha: 0.08))
-
-    private static func dynamic(light: NSColor, dark: NSColor) -> Color {
-        Color(nsColor: NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light })
-    }
-
-    static let cardRadius: CGFloat = 14
+    static let cardRadius: CGFloat = 12
     static let rowRadius: CGFloat = 8
     static let pad: CGFloat = 14
 
@@ -46,15 +34,15 @@ struct ThreatLevelStyle {
     let symbol: String
 }
 
-/// Card: solid surface on the warm ground with a hairline edge and a soft shadow. Floating panels add glass outside.
+/// Floating surface (alert card, code toast): the system popover material, a hairline edge, a soft shadow.
 struct GlassCard: ViewModifier {
     var radius: CGFloat = Theme.cardRadius
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         content
-            .background(Theme.card, in: shape)
-            .overlay(shape.strokeBorder(Theme.hairline, lineWidth: 1))
-            .shadow(color: .black.opacity(0.05), radius: 6, y: 2)
+            .background(.regularMaterial, in: shape)
+            .overlay(shape.strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5))
+            .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
     }
 }
 
